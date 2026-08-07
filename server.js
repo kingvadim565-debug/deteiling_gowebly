@@ -77,45 +77,39 @@ const DEFAULT_SETTINGS = {
 const STATUSES = ['new', 'confirmed', 'done', 'cancelled'];
 
 /* ---------------------------------------------------------
-   Magazyn danych (pliki JSON)
+   Magazyn danych — pliki JSON lokalnie, PostgreSQL na produkcji.
+   O wyborze decyduje obecność zmiennej DATABASE_URL (patrz lib/store.js).
 --------------------------------------------------------- */
-function ensureData() {
-  if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
-  if (!fs.existsSync(F.bookings)) writeJSON(F.bookings, []);
-  if (!fs.existsSync(F.settings)) writeJSON(F.settings, DEFAULT_SETTINGS);
-  if (!fs.existsSync(F.admin)) {
+const store = require('./lib/store');
+
+const getBookings = () => store.listBookings();
+const saveBooking = (b) => store.saveBooking(b);
+const removeBooking = (id) => store.removeBooking(id);
+
+async function getSettings() {
+  const s = (await store.getSettingsRaw()) || {};
+  return { ...DEFAULT_SETTINGS, ...s, workDays: { ...DEFAULT_SETTINGS.workDays, ...(s.workDays || {}) } };
+}
+const setSettings = (s) => store.setSettingsRaw(s);
+
+/** Konto administratora — tworzone przy pierwszym uruchomieniu. */
+async function getAdmin() {
+  let a = await store.getAdminRaw();
+  if (!a || !a.passwordHash) {
     const pass = process.env.ADMIN_PASSWORD || 'diament2026';
-    writeJSON(F.admin, {
+    a = {
       passwordHash: hashPassword(pass),
       secret: crypto.randomBytes(32).toString('hex'),
       isDefaultPassword: !process.env.ADMIN_PASSWORD,
       createdAt: new Date().toISOString(),
-    });
+    };
+    await store.setAdminRaw(a);
     console.log('\n  ⚑ Utworzono konto administratora.');
     console.log('    Hasło: ' + pass + (process.env.ADMIN_PASSWORD ? ' (z ADMIN_PASSWORD)' : ' — ZMIEŃ JE W PANELU!'));
   }
+  return a;
 }
-
-function readJSON(file, fallback) {
-  try { return JSON.parse(fs.readFileSync(file, 'utf8')); }
-  catch { return fallback; }
-}
-
-function writeJSON(file, data) {
-  const tmp = file + '.tmp';
-  fs.writeFileSync(tmp, JSON.stringify(data, null, 2), 'utf8');
-  fs.renameSync(tmp, file);
-}
-
-const getBookings = () => readJSON(F.bookings, []);
-const setBookings = (b) => writeJSON(F.bookings, b);
-const getAdmin = () => readJSON(F.admin, {});
-
-function getSettings() {
-  const s = readJSON(F.settings, DEFAULT_SETTINGS);
-  return { ...DEFAULT_SETTINGS, ...s, workDays: { ...DEFAULT_SETTINGS.workDays, ...(s.workDays || {}) } };
-}
-const setSettings = (s) => writeJSON(F.settings, s);
+const setAdmin = (a) => store.setAdminRaw(a);
 
 /* ---------------------------------------------------------
    Hasła i sesje
@@ -136,17 +130,19 @@ function verifyPassword(pass, stored) {
 
 const SESSION_DAYS = 7;
 
-function makeToken() {
+async function makeToken() {
   const exp = Date.now() + SESSION_DAYS * 864e5;
   const payload = String(exp);
-  const sig = crypto.createHmac('sha256', getAdmin().secret || '').update(payload).digest('hex');
+  const admin = await getAdmin();
+  const sig = crypto.createHmac('sha256', admin.secret || '').update(payload).digest('hex');
   return `${payload}.${sig}`;
 }
 
-function checkToken(token) {
+async function checkToken(token) {
   if (!token || !token.includes('.')) return false;
   const [payload, sig] = token.split('.');
-  const expected = crypto.createHmac('sha256', getAdmin().secret || '').update(payload).digest('hex');
+  const admin = await getAdmin();
+  const expected = crypto.createHmac('sha256', admin.secret || '').update(payload).digest('hex');
   if (sig.length !== expected.length) return false;
   if (!crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expected))) return false;
   return Number(payload) > Date.now();
@@ -161,7 +157,7 @@ function parseCookies(req) {
   return out;
 }
 
-const isAuthed = (req) => checkToken(parseCookies(req).diament_session);
+const isAuthed = (req) => checkToken(parseCookies(req).diament_session);   // zwraca Promise
 
 // Prosty limiter prób logowania (w pamięci)
 const loginAttempts = new Map();
@@ -440,7 +436,7 @@ function makeCode() {
 
 async function handleAPI(req, res, pathname, query) {
   const method = req.method;
-  const settings = getSettings();
+  const settings = await getSettings();
 
   /* ---------- PUBLICZNE ---------- */
 
@@ -461,7 +457,7 @@ async function handleAPI(req, res, pathname, query) {
     const addons = resolveAddons(settings, query.get('addons'), service);
     const wariant = { ...service, duration: sumaCzasu(service, addons) };
     const days = Math.min(Number(query.get('days')) || settings.horizonDays, 90);
-    return ok(res, { days: daysOverview(wariant, settings, getBookings(), days) });
+    return ok(res, { days: daysOverview(wariant, settings, await getBookings(), days) });
   }
 
   if (pathname === '/api/availability' && method === 'GET') {
@@ -471,7 +467,7 @@ async function handleAPI(req, res, pathname, query) {
     if (!isISODate(date)) return bad(res, 'Nieprawidłowa data.');
     const addons = resolveAddons(settings, query.get('addons'), service);
     const wariant = { ...service, duration: sumaCzasu(service, addons) };
-    return ok(res, { date, duration: wariant.duration, slots: slotsFor(date, wariant, settings, getBookings()) });
+    return ok(res, { date, duration: wariant.duration, slots: slotsFor(date, wariant, settings, await getBookings()) });
   }
 
   if (pathname === '/api/bookings' && method === 'POST') {
@@ -491,7 +487,7 @@ async function handleAPI(req, res, pathname, query) {
     const addons = resolveAddons(settings, Array.isArray(body.addons) ? body.addons.join(',') : body.addons, service);
     const wariant = { ...service, duration: sumaCzasu(service, addons) };
 
-    const bookings = getBookings();
+    const bookings = await getBookings();
     if (!slotsFor(date, wariant, settings, bookings).includes(time)) {
       return bad(res, 'Ten termin został właśnie zajęty. Wybierz inny.', 409);
     }
@@ -517,8 +513,7 @@ async function handleAPI(req, res, pathname, query) {
       createdAt: new Date().toISOString(),
     };
 
-    bookings.push(booking);
-    setBookings(bookings);
+    await saveBooking(booking);
     console.log(`  ✚ Nowa rezerwacja ${booking.code}: ${booking.name}, ${booking.date} ${booking.time} — ${service.name}`
       + (addons.length ? ` + ${addons.map(a => a.name).join(', ')}` : ''));
 
@@ -531,17 +526,33 @@ async function handleAPI(req, res, pathname, query) {
     });
   }
 
+  /* ---------- CRON (Vercel) ---------- */
+
+  // Wywoływane przez harmonogram Vercela raz dziennie. Chronione sekretem,
+  // żeby nikt z zewnątrz nie mógł wywołać wysyłki SMS-ów.
+  if (pathname === '/api/cron/reminders') {
+    const sekret = process.env.CRON_SECRET || '';
+    const naglowek = req.headers.authorization || '';
+    const zQuery = query.get('key') || '';
+    if (sekret && naglowek !== `Bearer ${sekret}` && zQuery !== sekret) {
+      return bad(res, 'Brak uprawnień.', 401);
+    }
+    const wynik = await przebiegPrzypomnien(true);
+    console.log('  ⏰ Cron przypomnień:', JSON.stringify(wynik));
+    return ok(res, wynik);
+  }
+
   /* ---------- LOGOWANIE ---------- */
 
   if (pathname === '/api/admin/login' && method === 'POST') {
     const ip = req.socket.remoteAddress || 'ip';
     if (tooManyAttempts(ip)) return bad(res, 'Zbyt wiele prób. Spróbuj za 15 minut.', 429);
     const body = await readBody(req);
-    const good = verifyPassword(body.password || '', getAdmin().passwordHash);
+    const good = verifyPassword(body.password || '', (await getAdmin()).passwordHash);
     noteAttempt(ip, good);
     if (!good) return bad(res, 'Nieprawidłowe hasło.', 401);
-    return send(res, 200, { ok: true, isDefaultPassword: !!getAdmin().isDefaultPassword }, {
-      'Set-Cookie': `diament_session=${makeToken()}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${SESSION_DAYS * 86400}`,
+    return send(res, 200, { ok: true, isDefaultPassword: !!(await getAdmin()).isDefaultPassword }, {
+      'Set-Cookie': `diament_session=${await makeToken()}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${SESSION_DAYS * 86400}`,
     });
   }
 
@@ -550,19 +561,19 @@ async function handleAPI(req, res, pathname, query) {
   }
 
   if (pathname === '/api/admin/me' && method === 'GET') {
-    return ok(res, { authed: isAuthed(req), isDefaultPassword: !!getAdmin().isDefaultPassword });
+    return ok(res, { authed: await isAuthed(req), isDefaultPassword: !!(await getAdmin()).isDefaultPassword });
   }
 
   /* ---------- STREFA CHRONIONA ---------- */
 
   if (pathname.startsWith('/api/admin/')) {
-    if (!isAuthed(req)) return bad(res, 'Wymagane logowanie.', 401);
+    if (!(await isAuthed(req))) return bad(res, 'Wymagane logowanie.', 401);
 
     if (pathname === '/api/admin/bookings' && method === 'GET') {
       const status = query.get('status');
       const q = (query.get('q') || '').toLowerCase();
       const from = query.get('from'), to = query.get('to');
-      let list = getBookings();
+      let list = await getBookings();
       if (status && status !== 'all') list = list.filter(b => b.status === status);
       if (from) list = list.filter(b => b.date >= from);
       if (to) list = list.filter(b => b.date <= to);
@@ -574,13 +585,13 @@ async function handleAPI(req, res, pathname, query) {
 
     const m = pathname.match(/^\/api\/admin\/bookings\/([\w-]+)$/);
     if (m) {
-      const bookings = getBookings();
-      const i = bookings.findIndex(b => b.id === m[1]);
-      if (i === -1) return bad(res, 'Nie znaleziono rezerwacji.', 404);
+      const bookings = await getBookings();
+      const rezerwacja = bookings.find(x => x.id === m[1]);
+      if (!rezerwacja) return bad(res, 'Nie znaleziono rezerwacji.', 404);
 
       if (method === 'PATCH') {
         const body = await readBody(req);
-        const b = bookings[i];
+        const b = rezerwacja;
         if (body.status !== undefined) {
           if (!STATUSES.includes(body.status)) return bad(res, 'Nieprawidłowy status.');
           b.status = body.status;
@@ -596,13 +607,12 @@ async function handleAPI(req, res, pathname, query) {
         }
         if (body.price !== undefined) b.price = Math.max(0, Number(body.price) || 0);
         b.updatedAt = new Date().toISOString();
-        setBookings(bookings);
+        await saveBooking(b);
         return ok(res, { booking: b });
       }
 
       if (method === 'DELETE') {
-        bookings.splice(i, 1);
-        setBookings(bookings);
+        await removeBooking(rezerwacja.id);
         return ok(res, { ok: true });
       }
     }
@@ -613,7 +623,6 @@ async function handleAPI(req, res, pathname, query) {
       const service = serviceById(settings, body.service);
       if (!isISODate(clean(body.date, 10))) return bad(res, 'Nieprawidłowa data.');
       if (!isHHMM(clean(body.time, 5))) return bad(res, 'Nieprawidłowa godzina.');
-      const bookings = getBookings();
       const booking = {
         id: crypto.randomUUID(),
         code: makeCode(),
@@ -633,13 +642,12 @@ async function handleAPI(req, res, pathname, query) {
         adminNotes: 'Dodane ręcznie',
         createdAt: new Date().toISOString(),
       };
-      bookings.push(booking);
-      setBookings(bookings);
+      await saveBooking(booking);
       return ok(res, { booking });
     }
 
     if (pathname === '/api/admin/stats' && method === 'GET') {
-      const bookings = getBookings();
+      const bookings = await getBookings();
       const today = toISO(new Date());
       const month = today.slice(0, 7);
       const active = bookings.filter(b => b.status !== 'cancelled');
@@ -668,13 +676,13 @@ async function handleAPI(req, res, pathname, query) {
         date: data,
         provider: settings.reminders?.provider || 'manual',
         enabled: settings.reminders?.enabled !== false,
-        items: doPrzypomnienia(settings, getBookings(), data),
+        items: doPrzypomnienia(settings, await getBookings(), data),
       });
     }
 
     const mr = pathname.match(/^\/api\/admin\/reminders\/([\w-]+)\/(sent|send)$/);
     if (mr && method === 'POST') {
-      const bookings = getBookings();
+      const bookings = await getBookings();
       const i = bookings.findIndex(b => b.id === mr[1]);
       if (i === -1) return bad(res, 'Nie znaleziono rezerwacji.', 404);
       const b = bookings[i];
@@ -688,7 +696,7 @@ async function handleAPI(req, res, pathname, query) {
         }
       }
       b.reminderSentAt = new Date().toISOString();
-      setBookings(bookings);
+      await saveBooking(b);
       return ok(res, { booking: b });
     }
 
@@ -778,26 +786,26 @@ async function handleAPI(req, res, pathname, query) {
         for (const [key, [min, max]] of Object.entries(nums)) {
           if (body[key] !== undefined) next[key] = Math.min(max, Math.max(min, Number(body[key]) || min));
         }
-        setSettings(next);
+        await setSettings(next);
         return ok(res, { settings: next });
       }
     }
 
     if (pathname === '/api/admin/password' && method === 'POST') {
       const body = await readBody(req);
-      const admin = getAdmin();
+      const admin = await getAdmin();
       if (!verifyPassword(body.current || '', admin.passwordHash)) return bad(res, 'Aktualne hasło jest nieprawidłowe.', 401);
       const next = String(body.next || '');
       if (next.length < 8) return bad(res, 'Nowe hasło musi mieć co najmniej 8 znaków.');
       admin.passwordHash = hashPassword(next);
       admin.isDefaultPassword = false;
-      writeJSON(F.admin, admin);
+      await setAdmin(admin);
       return ok(res, { ok: true });
     }
 
     if (pathname === '/api/admin/export' && method === 'GET') {
       const rows = [['Kod', 'Data', 'Godzina', 'Usługa', 'Cena', 'Status', 'Imię', 'Telefon', 'E-mail', 'Auto', 'Adres', 'Uwagi']];
-      for (const b of getBookings()) {
+      for (const b of await getBookings()) {
         rows.push([b.code, b.date, b.time, b.serviceName, b.price, b.status, b.name, b.phone, b.email, b.car, b.address, (b.notes || '').replace(/\s+/g, ' ')]);
       }
       const csv = '﻿' + rows.map(r => r.map(c => `"${String(c ?? '').replace(/"/g, '""')}"`).join(';')).join('\r\n');
@@ -812,11 +820,9 @@ async function handleAPI(req, res, pathname, query) {
 }
 
 /* ---------------------------------------------------------
-   Serwer
+   Obsługa żądań — wspólna dla serwera lokalnego i dla Vercela
 --------------------------------------------------------- */
-ensureData();
-
-const server = http.createServer(async (req, res) => {
+async function handleRequest(req, res) {
   const parsed = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
   const pathname = parsed.pathname;
 
@@ -832,7 +838,9 @@ const server = http.createServer(async (req, res) => {
     console.error('Błąd serwera:', err);
     return bad(res, 'Błąd serwera.', 500);
   }
-});
+}
+
+const server = http.createServer(handleRequest);
 
 server.on('error', (err) => {
   if (err.code === 'EADDRINUSE') {
@@ -855,42 +863,68 @@ server.on('error', (err) => {
 --------------------------------------------------------- */
 let ostatniPrzebieg = '';
 
-async function przebiegPrzypomnien() {
-  const settings = getSettings();
+/**
+ * @param {boolean} wymuszone – true przy wywołaniu z Vercel Cron:
+ *   pomijamy sprawdzanie godziny i blokadę „raz dziennie", bo o porze
+ *   decyduje harmonogram po stronie Vercela.
+ */
+async function przebiegPrzypomnien(wymuszone = false) {
+  const settings = await getSettings();
   const r = settings.reminders || {};
-  if (!r.enabled || r.provider !== 'smsapi' || !r.smsapiToken) return;
+  if (!r.enabled) return { pominiete: 'przypomnienia wyłączone' };
+  if (r.provider !== 'smsapi' || !r.smsapiToken) return { pominiete: 'tryb ręczny — brak automatycznej wysyłki' };
 
   const teraz = new Date();
-  if (teraz.getHours() < (r.sendAtHour ?? 18)) return;
-
   const znacznik = toISO(teraz);
-  if (ostatniPrzebieg === znacznik) return;          // dziś już leciało
+  if (!wymuszone) {
+    if (teraz.getHours() < (r.sendAtHour ?? 18)) return { pominiete: 'za wcześnie' };
+    if (ostatniPrzebieg === znacznik) return { pominiete: 'dziś już wysłano' };
+  }
 
   const cel = toISO(new Date(Date.now() + (r.hoursBefore || 24) * 36e5));
-  const bookings = getBookings();
+  const bookings = await getBookings();
   const doWyslania = bookings.filter(b =>
     b.date === cel && !b.reminderSentAt && (b.status === 'new' || b.status === 'confirmed'));
 
-  if (!doWyslania.length) { ostatniPrzebieg = znacznik; return; }
+  let wyslane = 0;
+  const bledy = [];
+
+  if (!doWyslania.length) { ostatniPrzebieg = znacznik; return { date: cel, wyslane: 0, bledy }; }
 
   for (const b of doWyslania) {
     try {
       await sendSMS(settings, b.phone, renderTemplate(r.template, b, settings));
       b.reminderSentAt = new Date().toISOString();
+      await saveBooking(b);
+      wyslane++;
       console.log(`  ✉ Przypomnienie wysłane: ${b.code} → ${b.phone}`);
     } catch (e) {
+      bledy.push(`${b.code}: ${e.message}`);
       console.error(`  ⚑ Nie udało się wysłać przypomnienia ${b.code}: ${e.message}`);
     }
   }
-  setBookings(bookings);
   ostatniPrzebieg = znacznik;
+  return { date: cel, wyslane, bledy };
 }
 
-setInterval(() => { przebiegPrzypomnien().catch(() => {}); }, 15 * 60e3);
+/* ---------------------------------------------------------
+   Uruchomienie
 
-server.listen(PORT, () => {
-  console.log('\n  ◆ DIAMENT Mobile Detailing');
-  console.log(`    Strona:  http://localhost:${PORT}/`);
-  console.log(`    Panel:   http://localhost:${PORT}/admin/`);
-  console.log('    Zatrzymanie: Ctrl+C\n');
-});
+   • lokalnie / na VPS (`npm start`) — pełny serwer HTTP, który serwuje
+     też pliki statyczne, plus pętla przypomnień co 15 minut,
+   • na Vercelu — plik jest tylko importowany przez api/index.js,
+     serwer się nie uruchamia, a przypomnienia odpala Vercel Cron.
+--------------------------------------------------------- */
+if (require.main === module) {
+  setInterval(() => { przebiegPrzypomnien().catch(() => {}); }, 15 * 60e3);
+
+  server.listen(PORT, () => {
+    console.log('\n  ◆ DIAMENT Mobile Detailing');
+    console.log(`    Strona:  http://localhost:${PORT}/`);
+    console.log(`    Panel:   http://localhost:${PORT}/admin/`);
+    console.log(`    Dane:    ${store.uzywaBazy ? 'PostgreSQL (DATABASE_URL)' : 'pliki w data/'}`);
+    console.log('    Zatrzymanie: Ctrl+C\n');
+  });
+}
+
+module.exports = { handleRequest, handleAPI, przebiegPrzypomnien };

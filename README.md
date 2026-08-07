@@ -245,24 +245,76 @@ Folder `data/` jest niedostępny z przeglądarki i pominięty w `.gitignore`.
 
 ---
 
-## 7. Publikacja w internecie
+## 7. Publikacja: Vercel + darmowa baza
 
-**Opcja A — pełna wersja (strona + rezerwacje + panel + automatyczne SMS-y).**
-Potrzebny hosting z obsługą Node.js (VPS, Mikr.us, Railway, Render, home.pl VPS…).
-Wgrywasz pliki, uruchamiasz `npm start` (najlepiej pod zarządzaniem `pm2` albo
-usługi systemowej, żeby wstawał po restarcie), kierujesz domenę na serwer.
+Projekt działa w dwóch trybach, przełączanych automatycznie:
+
+| Gdzie | Dane | Przypomnienia |
+|---|---|---|
+| Lokalnie (`npm run dev`) | pliki w `data/` | pętla co 15 minut |
+| Vercel (`DATABASE_URL` ustawiony) | PostgreSQL | Vercel Cron, raz dziennie |
+
+Nie musisz nic przełączać ręcznie — decyduje obecność zmiennej `DATABASE_URL`.
+
+### Krok 1 — darmowa baza
+
+Załóż darmowy projekt na [neon.tech](https://neon.tech) (albo [supabase.com](https://supabase.com))
+i skopiuj **connection string** — długi adres zaczynający się od `postgres://` lub
+`postgresql://`. W Neonie wybierz wariant **pooled** (z `-pooler` w adresie),
+bo Vercel otwiera dużo krótkich połączeń.
+
+Tabel nie musisz zakładać — utworzą się same przy pierwszym uruchomieniu.
+
+### Krok 2 — projekt na Vercelu
+
+Importujesz repozytorium z GitHuba i ustawiasz:
+
+* **Framework Preset:** `Other`
+* **Root Directory:** `./`
+* **Build Command:** puste (nie ma żadnego budowania)
+
+### Krok 3 — zmienne środowiskowe
+
+W zakładce *Environment Variables* dodaj:
+
+| Nazwa | Wartość | Po co |
+|---|---|---|
+| `DATABASE_URL` | connection string z Neona | tu trafiają rezerwacje |
+| `ADMIN_PASSWORD` | Twoje hasło do panelu | ustawia je przy pierwszym starcie |
+| `CRON_SECRET` | dowolny długi losowy ciąg | żeby nikt z zewnątrz nie odpalił wysyłki SMS |
+
+`ADMIN_PASSWORD` działa **tylko przy pierwszym uruchomieniu**, dopóki konto nie
+istnieje w bazie. Później hasło zmienia się wyłącznie przez panel.
+
+### Krok 4 — deploy i sprawdzenie
+
+Po wdrożeniu wejdź na `/api/services` — jeśli zobaczysz listę pakietów w JSON-ie,
+baza działa. Potem zarezerwuj testowy termin i sprawdź, czy widać go w panelu.
+Jeśli po odświeżeniu rezerwacja nadal tam jest, znaczy że dane naprawdę siedzą
+w bazie, a nie w pamięci.
 
 Po podpięciu domeny podmień adres w trzech miejscach:
 `index.html` (`<link rel="canonical">`), `robots.txt` i `sitemap.xml`.
 
-> **Ważne:** panel loguje przez ciasteczko sesyjne — udostępnij stronę **po HTTPS**
-> (darmowy certyfikat Let's Encrypt). Bez HTTPS hasło leci przez sieć otwartym tekstem.
+### Przypomnienia na Vercelu
 
-**Opcja B — sama strona, bez rezerwacji.**
-Można wrzucić `index.html`, `assets/`, `robots.txt` na dowolny darmowy hosting
-statyczny (Netlify, Cloudflare Pages, GitHub Pages). Sekcja rezerwacji sama
-wykryje brak serwera i pokaże wtedy przycisk „Zadzwoń" zamiast formularza —
-strona nadal działa w 100%.
+Harmonogram jest w `vercel.json` — codziennie o 17:00 UTC (19:00 czasu polskiego
+latem) Vercel wywołuje `/api/cron/reminders`. Godzinę zmienisz w polu `schedule`.
+
+> **Uwaga:** darmowy plan Vercela pozwala na **jedno uruchomienie crona dziennie**
+> i odpala je z pewnym opóźnieniem. Do przypomnień „dzień przed" to wystarcza.
+> Sama wysyłka SMS-ów i tak wymaga płatnej bramki (patrz punkt 5) — bez tokenu
+> cron kończy się komunikatem, że działa tryb ręczny, i nic nie wysyła.
+
+### Uruchomienie na własnym serwerze (alternatywa)
+
+Jeśli wolisz VPS zamiast Vercela: wgrywasz pliki, `npm install`, `npm start`
+(najlepiej pod `pm2`, żeby wstawał po restarcie). Bez `DATABASE_URL` dane
+zapisują się do plików w `data/` i wszystko działa jak lokalnie — łącznie
+z pętlą przypomnień, bez potrzeby crona.
+
+> **Ważne:** panel loguje przez ciasteczko sesyjne — udostępnij stronę **po HTTPS**.
+> Vercel daje certyfikat automatycznie; na VPS użyj Let's Encrypt.
 
 ---
 
@@ -270,7 +322,10 @@ strona nadal działa w 100%.
 
 ```
 index.html              strona główna
-server.js               serwer + API rezerwacji i przypomnień (czysty Node)
+server.js               API rezerwacji, przypomnienia, serwer lokalny
+lib/store.js            warstwa danych: pliki JSON albo PostgreSQL
+api/index.js            wejście dla Vercela (funkcja bezstanowa)
+vercel.json             routing, cron, nagłówki
 package.json            skróty: npm run dev / npm start
 robots.txt, sitemap.xml SEO
 assets/
@@ -281,7 +336,7 @@ admin/
   index.html            panel administracyjny
   admin.css             style panelu
   admin.js              logika panelu
-data/                   dane (tworzy się automatycznie, nie commitować)
+data/                   dane w trybie lokalnym (nie commitować)
 ```
 
 ---
