@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B0B0D">
+<meta name="robots" content="noindex, nofollow">
+<title>Panel · DIAMENT Mobile Detailing</title>
+
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600;700&display=swap">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body class="is-loading">
+
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+  <symbol id="mark" viewBox="0 0 200 180">
+    <g fill="none" stroke="currentColor" stroke-width="6" stroke-linejoin="round">
+      <path d="M155 72 L185 72 L100 168 Z" fill="currentColor" stroke="none"></path>
+      <path d="M60 28 L140 28 L185 72 L100 168 L15 72 Z"></path>
+      <path d="M15 72 H185"></path><path d="M60 28 L45 72"></path>
+      <path d="M140 28 L155 72"></path><path d="M45 72 L100 168"></path>
+      <path d="M155 72 L100 168"></path>
+    </g>
+  </symbol>
+</svg>
+
+<!-- ================= LOGOWANIE ================= -->
+<div class="login" id="loginView" hidden>
+  <form class="login-card" id="loginForm">
+    <svg class="login-mark" viewBox="0 0 200 180" aria-hidden="true"><use href="#mark"></use></svg>
+    <h1>Panel DIAMENT</h1>
+    <p class="login-sub">Zarządzanie rezerwacjami</p>
+
+    <div class="field">
+      <label for="pass">Hasło</label>
+      <input id="pass" type="password" autocomplete="current-password" required placeholder="••••••••">
+    </div>
+
+    <button class="btn btn-primary btn-block" type="submit" id="loginBtn">Zaloguj</button>
+    <p class="login-error" id="loginError" role="alert"></p>
+  </form>
+</div>
+
+<!-- ================= APLIKACJA ================= -->
+<div class="app" id="appView" hidden>
+
+  <header class="top">
+    <a class="top-brand" href="../" title="Otwórz stronę">
+      <svg viewBox="0 0 200 180" aria-hidden="true"><use href="#mark"></use></svg>
+      <span>DIAMENT<small>panel</small></span>
+    </a>
+    <button class="icon-btn" id="refreshBtn" title="Odśwież" aria-label="Odśwież dane">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7Z"/></svg>
+    </button>
+    <button class="icon-btn" id="logoutBtn" title="Wyloguj" aria-label="Wyloguj">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h5v-2H5V5h5V3Zm6.2 4.6-1.4 1.4 2 2H8v2h8.8l-2 2 1.4 1.4L21 12l-4.8-4.4Z"/></svg>
+    </button>
+  </header>
+
+  <div class="banner" id="passBanner" hidden>
+    Używasz domyślnego hasła. <button type="button" id="goChangePass">Zmień je teraz</button>
+  </div>
+
+  <main class="views">
+
+    <!-- ---------- DZIŚ ---------- -->
+    <section class="view is-active" data-view="today">
+      <h2 class="view-title">Dzisiaj <span id="todayDate"></span></h2>
+
+      <div class="stats" id="stats"></div>
+
+      <h3 class="block-title">Plan dnia</h3>
+      <div class="list" id="todayList"></div>
+
+      <h3 class="block-title">Nowe zgłoszenia <span class="pill" id="newCount">0</span></h3>
+      <div class="list" id="newList"></div>
+
+      <h3 class="block-title">Przypomnienia <span class="pill" id="remCount">0</span></h3>
+      <p class="view-sub" id="remInfo"></p>
+      <div class="list" id="remList"></div>
+    </section>
+
+    <!-- ---------- REZERWACJE ---------- -->
+    <section class="view" data-view="list">
+      <h2 class="view-title">Rezerwacje</h2>
+
+      <div class="toolbar">
+        <input class="search" id="search" type="search" placeholder="Szukaj: imię, telefon, auto, kod…" aria-label="Szukaj rezerwacji">
+        <div class="chips-row" id="statusChips" role="group" aria-label="Filtr statusu">
+          <button class="chip is-on" data-status="all">Wszystkie</button>
+          <button class="chip" data-status="new">Nowe</button>
+          <button class="chip" data-status="confirmed">Potwierdzone</button>
+          <button class="chip" data-status="done">Zakończone</button>
+          <button class="chip" data-status="cancelled">Anulowane</button>
+        </div>
+      </div>
+
+      <div class="list" id="allList"></div>
+
+      <button class="btn btn-outline btn-block" id="addBookingBtn">+ Dodaj rezerwację ręcznie</button>
+    </section>
+
+    <!-- ---------- KALENDARZ ---------- -->
+    <section class="view" data-view="calendar">
+      <h2 class="view-title">Kalendarz</h2>
+
+      <div class="cal-head">
+        <button class="icon-btn" id="calPrev" aria-label="Poprzedni miesiąc">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.4 7.4 14 6l-6 6 6 6 1.4-1.4L10.8 12z"/></svg>
+        </button>
+        <strong id="calLabel"></strong>
+        <button class="icon-btn" id="calNext" aria-label="Następny miesiąc">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.6 7.4 10 6l6 6-6 6-1.4-1.4 4.6-4.6z"/></svg>
+        </button>
+      </div>
+
+      <div class="cal-dow"><span>pn</span><span>wt</span><span>śr</span><span>cz</span><span>pt</span><span>sb</span><span>nd</span></div>
+      <div class="cal-grid" id="calGrid"></div>
+
+      <div class="cal-legend">
+        <span><i class="dot dot-new"></i> nowa</span>
+        <span><i class="dot dot-confirmed"></i> potwierdzona</span>
+        <span><i class="dot dot-done"></i> zakończona</span>
+        <span><i class="dot dot-blocked"></i> dzień zablokowany</span>
+      </div>
+
+      <div id="calDay"></div>
+    </section>
+
+    <!-- ---------- USŁUGI ---------- -->
+    <section class="view" data-view="services">
+      <h2 class="view-title">Usługi i ceny</h2>
+      <p class="view-sub">Widoczne na stronie w rezerwacji. Wyłączona usługa znika z formularza.</p>
+      <div class="svc-list" id="svcList"></div>
+      <button class="btn btn-outline btn-block" id="addSvcBtn">+ Dodaj usługę</button>
+
+      <h3 class="block-title">Dodatki</h3>
+      <p class="view-sub">Klient wybiera je w drugim kroku rezerwacji. Czas dodatku wydłuża wizytę i blokuje więcej miejsca w grafiku.</p>
+      <div class="svc-list" id="addonList"></div>
+      <button class="btn btn-outline btn-block" id="addAddonBtn">+ Dodaj dodatek</button>
+
+      <button class="btn btn-primary btn-block" id="saveSvcBtn">Zapisz usługi i dodatki</button>
+    </section>
+
+    <!-- ---------- USTAWIENIA ---------- -->
+    <section class="view" data-view="settings">
+      <h2 class="view-title">Ustawienia</h2>
+
+      <h3 class="block-title">Godziny pracy</h3>
+      <div class="days-cfg" id="daysCfg"></div>
+
+      <h3 class="block-title">Zasady rezerwacji</h3>
+      <div class="grid-2">
+        <div class="field"><label for="setSlot">Co ile minut start</label><input id="setSlot" type="number" min="15" max="120" step="15"></div>
+        <div class="field"><label for="setBuffer">Bufor między wizytami (min)</label><input id="setBuffer" type="number" min="0" max="240" step="15"></div>
+        <div class="field"><label for="setLead">Min. wyprzedzenie (godz.)</label><input id="setLead" type="number" min="0" max="168"></div>
+        <div class="field"><label for="setMax">Maks. wizyt dziennie</label><input id="setMax" type="number" min="1" max="20"></div>
+        <div class="field"><label for="setHorizon">Rezerwacja na ile dni w przód</label><input id="setHorizon" type="number" min="7" max="90"></div>
+      </div>
+
+      <h3 class="block-title">Dni wolne / zablokowane</h3>
+      <div class="blocked" id="blockedList"></div>
+      <div class="row-add">
+        <input id="blockDate" type="date" aria-label="Data do zablokowania">
+        <button class="btn btn-outline" id="addBlockBtn">Zablokuj</button>
+      </div>
+
+      <button class="btn btn-primary btn-block" id="saveSettingsBtn">Zapisz ustawienia</button>
+
+      <h3 class="block-title">Dane firmy</h3>
+      <div class="grid-2">
+        <div class="field"><label for="coName">Nazwa</label><input id="coName" type="text"></div>
+        <div class="field"><label for="coPhone">Telefon</label><input id="coPhone" type="tel"></div>
+        <div class="field field-wide"><label for="coEmail">E-mail</label><input id="coEmail" type="email"></div>
+      </div>
+
+      <h3 class="block-title">Przypomnienia SMS</h3>
+      <label class="switch"><input id="remEnabled" type="checkbox"><span>Przypominaj klientom o wizycie</span></label>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="remHours">Ile godzin przed wizytą</label>
+          <input id="remHours" type="number" min="1" max="168">
+        </div>
+        <div class="field">
+          <label for="remHour">Godzina wysyłki (tryb automatyczny)</label>
+          <input id="remHour" type="number" min="0" max="23">
+        </div>
+        <div class="field field-wide">
+          <label for="remProvider">Sposób wysyłki</label>
+          <select id="remProvider">
+            <option value="manual">Ręcznie — jednym kliknięciem z telefonu (za darmo)</option>
+            <option value="smsapi">Automatycznie przez bramkę SMSAPI.pl (płatne)</option>
+          </select>
+        </div>
+        <div class="field field-wide" id="smsapiBox" hidden>
+          <label for="remToken">Token API z panelu SMSAPI.pl</label>
+          <input id="remToken" type="password" autocomplete="off" placeholder="wklej token">
+          <p class="view-sub">Pole nadawcy (opcjonalnie, musi być zatwierdzone w SMSAPI):</p>
+          <input id="remSender" type="text" placeholder="np. DIAMENT">
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="remTemplate">Treść przypomnienia</label>
+        <textarea id="remTemplate" rows="4"></textarea>
+        <p class="view-sub">
+          Znaczniki: <code>{imie}</code> <code>{usluga}</code> <code>{dodatki}</code>
+          <code>{data}</code> <code>{dzien}</code> <code>{godzina}</code> <code>{cena}</code>
+          <code>{czas}</code> <code>{adres}</code> <code>{kod}</code>
+          <code>{firma}</code> <code>{telefon}</code>
+        </p>
+        <p class="sms-preview" id="remPreview"></p>
+      </div>
+
+      <div class="field">
+        <label for="remConfirm">Treść potwierdzenia rezerwacji</label>
+        <textarea id="remConfirm" rows="3"></textarea>
+      </div>
+
+      <button class="btn btn-primary btn-block" id="saveRemBtn">Zapisz przypomnienia</button>
+
+      <h3 class="block-title">Bezpieczeństwo</h3>
+      <form class="grid-2" id="passForm">
+        <div class="field"><label for="curPass">Aktualne hasło</label><input id="curPass" type="password" autocomplete="current-password"></div>
+        <div class="field"><label for="newPass">Nowe hasło (min. 8 znaków)</label><input id="newPass" type="password" autocomplete="new-password"></div>
+        <button class="btn btn-outline btn-block field-wide" type="submit">Zmień hasło</button>
+      </form>
+
+      <h3 class="block-title">Dane</h3>
+      <a class="btn btn-outline btn-block" href="/api/admin/export" download>Pobierz rezerwacje (CSV)</a>
+      <button class="btn btn-ghost btn-block" id="logoutBtn2">Wyloguj się</button>
+      <p class="view-sub">Kopia zapasowa: skopiuj folder <code>data/</code> na dysku serwera.</p>
+    </section>
+  </main>
+
+  <!-- ---------- NAWIGACJA ---------- -->
+  <nav class="tabs" aria-label="Sekcje panelu">
+    <button class="tab is-active" data-go="today">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 2 9h2v11h6v-6h4v6h6V9h2L12 2Z"/></svg>
+      Dziś
+    </button>
+    <button class="tab" data-go="list">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v2H4V5Zm0 6h16v2H4v-2Zm0 6h16v2H4v-2Z"/></svg>
+      Lista
+    </button>
+    <button class="tab" data-go="calendar">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2v2h10V2h2v2h2a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h2V2h2Zm13 8H4v9h16v-9Z"/></svg>
+      Kalendarz
+    </button>
+    <button class="tab" data-go="services">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5s6 6.6 6 10.4a6 6 0 0 1-12 0C6 9.1 12 2.5 12 2.5Zm0 3.1C10.3 7.8 8 11 8 12.9a4 4 0 0 0 8 0c0-1.9-2.3-5.1-4-7.3Z"/></svg>
+      Usługi
+    </button>
+    <button class="tab" data-go="settings">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm0 2a2 2 0 1 1 0 4 2 2 0 0 1 0-4Zm7.4 2c0 .4 0 .7-.1 1l2 1.6-2 3.4-2.4-1a7.6 7.6 0 0 1-1.7 1l-.4 2.5h-4l-.4-2.5a7.6 7.6 0 0 1-1.7-1l-2.4 1-2-3.4 2-1.6a6.3 6.3 0 0 1 0-2l-2-1.6 2-3.4 2.4 1a7.6 7.6 0 0 1 1.7-1L10.8 2h4l.4 2.5c.6.2 1.2.6 1.7 1l2.4-1 2 3.4-2 1.6c.1.3.1.6.1 1Z"/></svg>
+      Ustawienia
+    </button>
+  </nav>
+</div>
+
+<!-- ================= SZUFLADA SZCZEGÓŁÓW ================= -->
+<div class="sheet-backdrop" id="sheetBackdrop" hidden></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" hidden>
+  <div class="sheet-grab"></div>
+  <div class="sheet-head">
+    <h3 id="sheetTitle">Rezerwacja</h3>
+    <button class="icon-btn" id="sheetClose" aria-label="Zamknij">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.3 5.7 12 12l6.3 6.3-1.4 1.4L10.6 13.4 5.7 18.3l-1.4-1.4L10.6 12 4.3 5.7l1.4-1.4L12 10.6l4.9-4.9z"/></svg>
+    </button>
+  </div>
+  <div class="sheet-body" id="sheetBody"></div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="admin.js" defer></script>
+</body>
+</html>

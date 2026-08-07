@@ -1,0 +1,15 @@
+{
+  "name": "diament-mobile-detailing",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Strona wizytówkowa + system rezerwacji i panel administracyjny dla DIAMENT Mobile Detailing (Mogilno).",
+  "main": "server.js",
+  "scripts": {
+    "dev": "node --watch server.js",
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "UNLICENSED"
+}
