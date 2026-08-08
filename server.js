@@ -436,6 +436,30 @@ function makeCode() {
 
 async function handleAPI(req, res, pathname, query) {
   const method = req.method;
+
+  /* ---------- DIAGNOSTYKA ---------- */
+
+  // Publiczny podgląd stanu wdrożenia — bez żadnych danych wrażliwych.
+  // Pod tym adresem najszybciej sprawdzisz, czy serwer widzi bazę.
+  if (pathname === '/api/health') {
+    const polaczenie = await store.sprawdzPolaczenie();
+    let kontoAdmina = null;
+    try { kontoAdmina = !!(await store.getAdminRaw())?.passwordHash; } catch { kontoAdmina = null; }
+    return ok(res, {
+      magazyn: store.uzywaBazy ? 'postgres' : 'pliki',
+      srodowiskoBezstanowe: store.bezstanowe,
+      bazaDziala: polaczenie.ok,
+      bladBazy: polaczenie.blad || null,
+      kontoAdministratora: kontoAdmina,
+      problem: store.problemKonfiguracji(),
+    });
+  }
+
+  // Jeśli wdrożenie jest źle skonfigurowane, mówimy to wprost zamiast
+  // pozwalać, by panel w kółko wyrzucał użytkownika na ekran logowania.
+  const problem = store.problemKonfiguracji();
+  if (problem) return send(res, 503, { error: problem, konfiguracja: true });
+
   const settings = await getSettings();
 
   /* ---------- PUBLICZNE ---------- */

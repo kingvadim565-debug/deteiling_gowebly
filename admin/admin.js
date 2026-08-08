@@ -989,6 +989,21 @@
      Start
   --------------------------------------------------------- */
   (async () => {
+    // Najpierw sprawdzamy, czy wdrożenie w ogóle ma gdzie zapisywać dane.
+    // Bez tego panel wyglądałby na zepsuty bez żadnego wyjaśnienia.
+    try {
+      const health = await (await fetch('/api/health')).json();
+      if (health.problem || (health.magazyn === 'postgres' && !health.bazaDziala)) {
+        showLogin();
+        const box = $('#loginError');
+        box.classList.add('is-config');
+        box.textContent = health.problem
+          || ('Serwer nie może połączyć się z bazą danych. ' + (health.bladBazy || ''));
+        $('#loginForm').querySelector('button').disabled = true;
+        return;
+      }
+    } catch { /* brak /api/health — starsze wdrożenie, lecimy dalej */ }
+
     try {
       const me = await api('/api/admin/me');
       if (!me.authed) return showLogin();
