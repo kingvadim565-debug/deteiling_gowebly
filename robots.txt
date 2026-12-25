@@ -2,6 +2,3 @@ User-agent: *
 Allow: /
 Disallow: /admin/
 Disallow: /api/
-
-# Po podpięciu domeny zmień adres poniżej:
-Sitemap: https://diamentmobiledetailing.pl/sitemap.xml

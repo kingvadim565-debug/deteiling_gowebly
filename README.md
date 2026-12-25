@@ -293,8 +293,10 @@ baza działa. Potem zarezerwuj testowy termin i sprawdź, czy widać go w panelu
 Jeśli po odświeżeniu rezerwacja nadal tam jest, znaczy że dane naprawdę siedzą
 w bazie, a nie w pamięci.
 
-Po podpięciu domeny podmień adres w trzech miejscach:
-`index.html` (`<link rel="canonical">`), `robots.txt` i `sitemap.xml`.
+Strona działa jako **pokaz** (`POKAZ = true` w `server.js`): rezerwacje są próbne,
+nie zapisują danych osób, a Google jej nie pokazuje. Dla prawdziwej firmy ustaw
+`false`, a w `index.html` usuń `noindex` i informacje o pokazie oraz podmień adres
+(`canonical`, `og:url`, `og:image`).
 
 ### Przypomnienia na Vercelu
 
@@ -327,7 +329,7 @@ lib/store.js            warstwa danych: pliki JSON albo PostgreSQL
 api/index.js            wejście dla Vercela (funkcja bezstanowa)
 vercel.json             routing, cron, nagłówki
 package.json            skróty: npm run dev / npm start
-robots.txt, sitemap.xml SEO
+robots.txt              zasady dla wyszukiwarek
 assets/
   css/style.css         style strony
   js/main.js            menu, animacje, suwak przed/po, widget rezerwacji

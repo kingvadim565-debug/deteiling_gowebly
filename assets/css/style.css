@@ -801,6 +801,11 @@ a.contact-row:hover{border-color:var(--line-2);background:var(--surface-2)}
 .bk-steps li.is-active{color:var(--text)}
 .bk-steps li.is-active span{background:#fff;color:#0B0B0D;border-color:#fff;font-weight:600}
 .bk-steps li.is-done span{background:rgba(187,216,234,.2);border-color:var(--ice-3);color:var(--ice-1)}
+/* na telefonie cztery nazwy obok siebie się nie mieszczą — zostaje nazwa bieżącego kroku */
+@media (max-width:559px){
+  .bk-steps li{flex:none;gap:0;font-size:0}
+  .bk-steps li.is-active{flex:1;gap:8px;font-size:.74rem}
+}
 
 /* --- panele --- */
 .bk-panel[hidden]{display:none}

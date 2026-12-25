@@ -14,6 +14,10 @@ const ROOT = __dirname;
 const DATA_DIR = path.join(ROOT, 'data');
 const PORT = Number(process.env.PORT) || 3000;
 
+// Strona pokazowa: rezerwacje są próbne i nie zapisujemy w nich danych osób.
+// Dla prawdziwej firmy ustaw false i usuń informacje o pokazie z index.html.
+const POKAZ = true;
+
 const F = {
   bookings: path.join(DATA_DIR, 'bookings.json'),
   settings: path.join(DATA_DIR, 'settings.json'),
@@ -536,6 +540,7 @@ async function handleAPI(req, res, pathname, query) {
       reminderSentAt: null,
       createdAt: new Date().toISOString(),
     };
+    if (POKAZ) Object.assign(booking, { name: 'Klient próbny', phone: '000 000 000', email: '', car: '', address: '', notes: '' });
 
     await saveBooking(booking);
     console.log(`  ✚ Nowa rezerwacja ${booking.code}: ${booking.name}, ${booking.date} ${booking.time} — ${service.name}`
