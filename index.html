@@ -3,707 +3,257 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0B0B0D">
+<meta name="theme-color" content="#ffffff">
+<script>document.documentElement.classList.add('js')</script>
 
-<title>DIAMENT | Mobile Detailing — Mogilno i okolice</title>
-<meta name="description" content="Ekskluzywna kosmetyka samochodowa z dojazdem do klienta. Czyszczenie wnętrza, mycie metodą rinseless, woskowanie i pranie tapicerki. Pakiety od 200 zł. Mogilno i okolice.">
+<title>DIAMENT Mobile Detailing, strona pokazowa</title>
+<meta name="description" content="Strona pokazowa GoWebly dla detailingu z dojazdem: auto przed i po, ceny i rezerwacja online.">
 <!-- Strona pokazowa GoWebly: ukryta przed Google -->
 <meta name="robots" content="noindex, nofollow">
 <link rel="canonical" href="https://detailing.gowebly.pl/">
 
-<!-- Open Graph / social -->
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pl_PL">
-<meta property="og:site_name" content="DIAMENT | Mobile Detailing">
-<meta property="og:title" content="DIAMENT | Mobile Detailing — blask, który podjeżdża pod Twoje drzwi">
-<meta property="og:description" content="Ekskluzywna kosmetyka samochodowa u klienta. Mogilno i okolice. Zadzwoń: 601 666 113.">
+<meta property="og:site_name" content="DIAMENT Mobile Detailing">
+<meta property="og:title" content="DIAMENT Mobile Detailing, strona pokazowa">
+<meta property="og:description" content="Detailing z dojazdem do Ciebie. Mogilno i okolice, od 200 zł.">
 <meta property="og:url" content="https://detailing.gowebly.pl/">
-<meta property="og:image" content="https://detailing.gowebly.pl/assets/img/og-cover.png">
+<meta property="og:image" content="https://detailing.gowebly.pl/assets/img/og-cover.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
-
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400;6..96,600;6..96,700&family=Jost:wght@300;400;500;600;700&display=swap">
-<link rel="stylesheet" href="assets/css/style.css">
+<link rel="preload" href="assets/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/geist-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/style.css?v=3">
+<script src="assets/js/main.js?v=3" defer onerror="document.documentElement.classList.remove('js')"></script>
 </head>
 
 <body>
-<a class="skip-link" href="#main">Przejdź do treści</a>
-<div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+<a class="pomin" href="#tresc">Przejdź do treści</a>
 
-<!-- ============ LOGO (SVG, używane w kilku miejscach przez <use>) ============ -->
 <svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
-  <symbol id="diament-mark" viewBox="0 0 200 180">
-    <g fill="none" stroke="currentColor" stroke-width="5.5" stroke-linejoin="round" stroke-linecap="round">
-      <path d="M155 72 L185 72 L100 168 Z" fill="currentColor" stroke="none"></path>
-      <path d="M60 28 L140 28 L185 72 L100 168 L15 72 Z"></path>
-      <path d="M15 72 H185"></path>
-      <path d="M60 28 L45 72"></path>
-      <path d="M140 28 L155 72"></path>
-      <path d="M45 72 L100 168"></path>
-      <path d="M155 72 L100 168"></path>
-    </g>
-  </symbol>
+  <symbol id="znak" viewBox="0 0 27 25"><path d="M7 1.5h13l5.5 7-12 15-12-15zM1.5 8.5h24M9.5 8.5l4 15 4-15" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
 </svg>
 
-<!-- ============ HEADER ============ -->
-<header class="site-header" id="siteHeader">
-  <div class="container header-inner">
-
-    <a class="brand" href="#top" aria-label="DIAMENT Mobile Detailing — strona główna">
-      <svg class="brand-mark" viewBox="0 0 200 180" aria-hidden="true"><use href="#diament-mark"></use></svg>
-      <span class="brand-text">
-        <span class="brand-name">DIAMENT</span>
-        <span class="brand-sub">Mobile&nbsp;Detailing</span>
-      </span>
-    </a>
-
-    <nav class="nav-desktop" aria-label="Nawigacja główna">
-      <a href="#proces">Jak to działa</a>
-      <a href="#pakiety">Cennik</a>
-      <a href="#efekty">Efekty</a>
-      <a href="#galeria">Galeria</a>
-      <a href="#rezerwacja">Rezerwacja</a>
-      <a href="#kontakt">Kontakt</a>
+<header class="nav" id="nav">
+  <div class="w">
+    <a class="logo" href="#gora" aria-label="DIAMENT, początek strony"><svg width="26" height="24" aria-hidden="true"><use href="#znak"/></svg>DIAMENT</a>
+    <nav aria-label="Menu">
+      <a href="#przed">Przed i po</a>
+      <a href="#uslugi">Usługi i ceny</a>
     </nav>
-
-    <a class="btn btn-ghost btn-sm header-call" href="tel:+48601666113">
-      <svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M2.5 5.5c0-1.1.9-2 2-2h2.1c.9 0 1.7.6 1.9 1.5l.7 2.6c.2.8-.1 1.6-.8 2l-1.3.8a13.5 13.5 0 0 0 6.5 6.5l.8-1.3c.4-.7 1.2-1 2-.8l2.6.7c.9.2 1.5 1 1.5 1.9v2.1c0 1.1-.9 2-2 2A17.5 17.5 0 0 1 2.5 5.5Z"/></svg>
-      601 666 113
-    </a>
-
-    <button class="burger" id="burger" type="button" aria-label="Otwórz menu" aria-expanded="false" aria-controls="mobileMenu">
-      <span></span><span></span><span></span>
-    </button>
+    <a class="btn" href="#rezerwacja">Zarezerwuj termin</a>
+    <button class="ham" id="ham" type="button" aria-label="Otwórz menu" aria-expanded="false" aria-controls="menu"></button>
   </div>
 </header>
 
-<!-- ============ MENU MOBILNE ============ -->
-<div class="mobile-menu" id="mobileMenu" hidden>
-  <nav class="mobile-menu-inner" aria-label="Nawigacja mobilna">
-    <a href="#proces"><span class="mm-num">01</span> Jak to działa</a>
-    <a href="#pakiety"><span class="mm-num">02</span> Cennik</a>
-    <a href="#efekty"><span class="mm-num">03</span> Przed i po</a>
-    <a href="#galeria"><span class="mm-num">04</span> Galeria</a>
-    <a href="#faq"><span class="mm-num">05</span> FAQ</a>
-    <a href="#rezerwacja"><span class="mm-num">06</span> Rezerwacja online</a>
-    <a href="#kontakt"><span class="mm-num">07</span> Kontakt</a>
-
-    <div class="mobile-menu-cta">
-      <a class="btn btn-primary btn-block" href="tel:+48601666113">Zadzwoń — 601 666 113</a>
-      <div class="mm-social">
-        <a href="https://www.instagram.com/diamentmobiledetailing" target="_blank" rel="noopener" aria-label="Instagram">
-          <svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2.2c3.2 0 3.6 0 4.9.1 1.2.1 1.8.2 2.2.4.6.2 1 .5 1.4.9.4.4.7.8.9 1.4.2.4.4 1 .4 2.2.1 1.3.1 1.7.1 4.9s0 3.6-.1 4.9c-.1 1.2-.2 1.8-.4 2.2-.2.6-.5 1-.9 1.4-.4.4-.8.7-1.4.9-.4.2-1 .4-2.2.4-1.3.1-1.7.1-4.9.1s-3.6 0-4.9-.1c-1.2-.1-1.8-.2-2.2-.4-.6-.2-1-.5-1.4-.9-.4-.4-.7-.8-.9-1.4-.2-.4-.4-1-.4-2.2C2.2 15.6 2.2 15.2 2.2 12s0-3.6.1-4.9c.1-1.2.2-1.8.4-2.2.2-.6.5-1 .9-1.4.4-.4.8-.7 1.4-.9.4-.2 1-.4 2.2-.4C8.4 2.2 8.8 2.2 12 2.2Zm0 1.8c-3.1 0-3.5 0-4.7.1-.9 0-1.4.2-1.7.3-.4.2-.7.4-1 .7-.3.3-.5.6-.7 1-.1.3-.3.8-.3 1.7-.1 1.2-.1 1.6-.1 4.7s0 3.5.1 4.7c0 .9.2 1.4.3 1.7.2.4.4.7.7 1 .3.3.6.5 1 .7.3.1.8.3 1.7.3 1.2.1 1.6.1 4.7.1s3.5 0 4.7-.1c.9 0 1.4-.2 1.7-.3.4-.2.7-.4 1-.7.3-.3.5-.6.7-1 .1-.3.3-.8.3-1.7.1-1.2.1-1.6.1-4.7s0-3.5-.1-4.7c0-.9-.2-1.4-.3-1.7-.2-.4-.4-.7-.7-1-.3-.3-.6-.5-1-.7-.3-.1-.8-.3-1.7-.3-1.2-.1-1.6-.1-4.7-.1Zm0 3.1a4.9 4.9 0 1 1 0 9.8 4.9 4.9 0 0 1 0-9.8Zm0 8.1a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Zm6.2-8.3a1.1 1.1 0 1 1-2.3 0 1.1 1.1 0 0 1 2.3 0Z"/></svg>
-          Instagram
-        </a>
-        <a href="https://www.facebook.com/profile.php?id=61570964816550" target="_blank" rel="noopener" aria-label="Facebook">
-          <svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M13.5 21v-8h2.7l.4-3.1h-3.1V7.9c0-.9.25-1.5 1.55-1.5h1.65V3.6c-.3 0-1.3-.1-2.45-.1-2.4 0-4.05 1.5-4.05 4.2v2.2H7.5V13h2.7v8h3.3Z"/></svg>
-          Facebook
-        </a>
-      </div>
-    </div>
+<div class="menu" id="menu">
+  <nav aria-label="Menu na telefonie">
+    <a href="#przed">Przed i po</a>
+    <a href="#uslugi">Usługi i ceny</a>
+    <a href="#kontakt">Kontakt</a>
   </nav>
+  <a class="btn" href="#rezerwacja">Zarezerwuj termin</a>
 </div>
 
-<main id="main">
+<main id="tresc">
 
-<!-- ============ HERO ============ -->
-<section class="hero" id="top">
-  <div class="hero-glow" aria-hidden="true"></div>
-  <div class="hero-grid-lines" aria-hidden="true"></div>
+<!-- ============ OKŁADKA ============ -->
+<section class="okl" id="gora">
+  <div class="t w">
+    <h1>Detailing z&nbsp;dojazdem do&nbsp;Ciebie.</h1>
+    <p>Czyścimy auta w&nbsp;środku i&nbsp;z&nbsp;zewnątrz. <span>Mogilno i&nbsp;okolice, od&nbsp;200&nbsp;zł.</span></p>
+    <a class="btn" href="#rezerwacja">Zarezerwuj termin</a>
+  </div>
+  <div class="f" id="foto"><div class="z">
+    <picture>
+      <source type="image/avif" srcset="assets/img/auto-1200.avif 1200w, assets/img/auto-1920.avif 1920w, assets/img/auto-2880.avif 2880w" sizes="(max-width: 760px) 150vw, max(100vw, min(142vh, 125vw))">
+      <img class="czyste" src="assets/img/auto-1920.webp" srcset="assets/img/auto-1200.webp 1200w, assets/img/auto-1920.webp 1920w, assets/img/auto-2880.webp 2880w" sizes="(max-width: 760px) 150vw, max(100vw, min(142vh, 125vw))" width="2880" height="1920" alt="Czyste białe auto na tle zaśnieżonych gór" fetchpriority="high">
+    </picture>
+    <picture>
+      <source type="image/avif" srcset="assets/img/brud-800.avif 800w, assets/img/brud-1260.avif 1260w, assets/img/brud-1890.avif 1890w" sizes="(max-width: 760px) 98vw, max(66vw, min(94vh, 82vw))">
+      <img class="brud" src="assets/img/brud-1260.webp" srcset="assets/img/brud-800.webp 800w, assets/img/brud-1260.webp 1260w, assets/img/brud-1890.webp 1890w" sizes="(max-width: 760px) 98vw, max(66vw, min(94vh, 82vw))" width="1890" height="760" alt="" fetchpriority="high">
+    </picture>
+    <i class="lin"></i>
+  </div></div>
+</section>
 
-  <div class="container hero-inner">
-    <div class="hero-logo reveal">
-      <svg class="hero-mark" viewBox="0 0 200 180" role="img" aria-label="Logo DIAMENT Mobile Detailing">
-        <use href="#diament-mark"></use>
-      </svg>
-      <div class="hero-wordmark">
-        <span class="hero-name">DIAMENT</span>
-        <span class="hero-sub">Mobile Detailing</span>
-      </div>
+<!-- ============ PRZED I PO ============ -->
+<section class="s" id="przed">
+  <div class="w">
+    <h2 class="r">Przed i&nbsp;po.</h2>
+    <div class="pp r" id="pp">
+      <picture>
+        <source media="(max-width: 760px) and (orientation: portrait)" type="image/avif" srcset="assets/img/bok-przed-tel-1076.avif">
+        <source media="(max-width: 760px) and (orientation: portrait)" srcset="assets/img/bok-przed-tel-1076.webp">
+        <source type="image/avif" srcset="assets/img/bok-przed-1200.avif 1200w, assets/img/bok-przed-2100.avif 2100w" sizes="(min-width: 1288px) 1240px, calc(100vw - 48px)">
+        <img src="assets/img/bok-przed-1200.webp" srcset="assets/img/bok-przed-1200.webp 1200w, assets/img/bok-przed-2100.webp 2100w" sizes="(min-width: 1288px) 1240px, calc(100vw - 48px)" width="2100" height="1312" alt="Przed: bok auta pokryty brudem i solą" loading="lazy" decoding="async" draggable="false">
+      </picture>
+      <picture>
+        <source media="(max-width: 760px) and (orientation: portrait)" type="image/avif" srcset="assets/img/bok-po-tel-1076.avif">
+        <source media="(max-width: 760px) and (orientation: portrait)" srcset="assets/img/bok-po-tel-1076.webp">
+        <source type="image/avif" srcset="assets/img/bok-po-1200.avif 1200w, assets/img/bok-po-2100.avif 2100w" sizes="(min-width: 1288px) 1240px, calc(100vw - 48px)">
+        <img class="po" src="assets/img/bok-po-1200.webp" srcset="assets/img/bok-po-1200.webp 1200w, assets/img/bok-po-2100.webp 2100w" sizes="(min-width: 1288px) 1240px, calc(100vw - 48px)" width="2100" height="1312" alt="Po: ten sam bok, czysty biały lakier" loading="lazy" decoding="async" draggable="false">
+      </picture>
+      <i></i>
+      <b class="a" aria-hidden="true">Przed</b>
+      <b class="b" aria-hidden="true">Po</b>
+      <input type="range" min="0" max="100" value="36" aria-label="Przesuń, aby porównać auto przed i po">
     </div>
+  </div>
+</section>
 
-    <h1 class="hero-title reveal" data-delay="1">
-      Blask, który <em>podjeżdża</em><br>pod Twoje drzwi
-    </h1>
-
-    <p class="hero-lead reveal" data-delay="2">
-      Ekskluzywna kosmetyka samochodowa u klienta. Wydobywamy nieskazitelny blask,
-      oszczędzając Twój czas — Ty zostajesz w domu, my zajmujemy się resztą.
-    </p>
-
-    <div class="hero-actions reveal" data-delay="3">
-      <a class="btn btn-primary" href="#rezerwacja">
-        <svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M7 2v2h10V2h2v2h2a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h2V2h2Zm13 8H4v9h16v-9Zm0-4H4v2h16V6Zm-9 5h6v2h-6v-2Z"/></svg>
-        Rezerwuj online
-      </a>
-      <a class="btn btn-outline" href="tel:+48601666113">Zadzwoń</a>
-    </div>
-
-    <ul class="hero-badges reveal" data-delay="4">
-      <li>
-        <svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 13.5 4.6 9A2 2 0 0 1 6.5 7.6h11A2 2 0 0 1 19.4 9L21 13.5V19a1 1 0 0 1-1 1h-1.5a1 1 0 0 1-1-1v-1h-11v1a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-5.5Zm2.2-.5h13.6l-1.1-3.4H6.3L5.2 13Zm1.3 3.2a1.2 1.2 0 1 0 0-2.4 1.2 1.2 0 0 0 0 2.4Zm11 0a1.2 1.2 0 1 0 0-2.4 1.2 1.2 0 0 0 0 2.4Z"/></svg>
-        Dojazd do klienta
-      </li>
-      <li>
-        <svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2 4 5.5v6c0 5 3.4 9.2 8 10.5 4.6-1.3 8-5.5 8-10.5v-6L12 2Zm0 2.2 6 2.6v4.7c0 3.9-2.5 7.2-6 8.4-3.5-1.2-6-4.5-6-8.4V6.8l6-2.6Zm-1 10.4-2.6-2.6 1.4-1.4 1.2 1.2 3.8-3.8 1.4 1.4-5.2 5.2Z"/></svg>
-        Bezpieczne, sprawdzone chemie
-      </li>
-      <li>
-        <svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16Zm1 3h-2v6l4.6 2.7 1-1.7-3.6-2.1V7Z"/></svg>
-        Mogilno i okolice
-      </li>
+<!-- ============ USŁUGI I CENY ============ -->
+<!-- Nazwy, opisy, ceny i czas podmieniają się same na te z panelu (main.js) -->
+<section class="s" id="uslugi">
+  <div class="w">
+    <h2 class="r">Usługi i&nbsp;ceny.</h2>
+    <ul class="us" id="cennik">
+      <li class="r"><a href="#rezerwacja" data-usluga="odswiezenie"><strong>Odświeżenie</strong><span>Wnętrze, plastiki i&nbsp;szyby. Około&nbsp;2&nbsp;godzin.</span><em>200&nbsp;zł</em><i aria-hidden="true"></i></a></li>
+      <li class="r"><a href="#rezerwacja" data-usluga="blask"><strong>Blask</strong><span>Wnętrze i&nbsp;mycie z&nbsp;zewnątrz. Około&nbsp;3&nbsp;godzin.</span><em>300&nbsp;zł</em><i aria-hidden="true"></i></a></li>
+      <li class="r"><a href="#rezerwacja" data-usluga="diament"><strong>Diament</strong><span>Wosk, pranie tapicerki, felgi i&nbsp;opony. Około&nbsp;5&nbsp;godzin.</span><em>450&nbsp;zł</em><i aria-hidden="true"></i></a></li>
+      <li class="r"><a href="#rezerwacja" data-usluga="sprzedaz"><strong>Szybka sprzedaż</strong><span>Pakiet Diament i&nbsp;sesja zdjęciowa auta.</span><em>wycena</em><i aria-hidden="true"></i></a></li>
     </ul>
-  </div>
-
-  <a class="hero-scroll" href="#proces" aria-label="Przewiń w dół">
-    <span></span>
-  </a>
-</section>
-
-<!-- ============ PASEK PRZEWIJANY ============ -->
-<div class="marquee" aria-hidden="true">
-  <div class="marquee-track">
-    <span>Odkurzanie wnętrza</span><i>◆</i>
-    <span>Mycie metodą rinseless</span><i>◆</i>
-    <span>Woskowanie</span><i>◆</i>
-    <span>Pranie tapicerki</span><i>◆</i>
-    <span>Niewidzialna wycieraczka</span><i>◆</i>
-    <span>Mycie felg</span><i>◆</i>
-    <span>Sesja zdjęciowa auta</span><i>◆</i>
-    <span>Odkurzanie wnętrza</span><i>◆</i>
-    <span>Mycie metodą rinseless</span><i>◆</i>
-    <span>Woskowanie</span><i>◆</i>
-    <span>Pranie tapicerki</span><i>◆</i>
-    <span>Niewidzialna wycieraczka</span><i>◆</i>
-    <span>Mycie felg</span><i>◆</i>
-    <span>Sesja zdjęciowa auta</span><i>◆</i>
-  </div>
-</div>
-
-<!-- ============ PROCES ============ -->
-<section class="section" id="proces">
-  <div class="container">
-    <header class="section-head reveal">
-      <p class="eyebrow">01 — Jak to działa</p>
-      <h2 class="section-title">Trzy kroki do<br>czystego auta</h2>
-    </header>
-
-    <ol class="steps">
-      <li class="step reveal">
-        <span class="step-num">01</span>
-        <h3>Dzwonisz lub piszesz</h3>
-        <p>Mówisz, jakie masz auto i czego potrzebujesz. Ustalamy zakres, termin i cenę — bez niespodzianek.</p>
-      </li>
-      <li class="step reveal" data-delay="1">
-        <span class="step-num">02</span>
-        <h3>Przyjeżdżamy do Ciebie</h3>
-        <p>Pod dom, pod pracę, pod firmę. Przywozimy sprzęt i chemię — Ty w tym czasie robisz swoje.</p>
-      </li>
-      <li class="step reveal" data-delay="2">
-        <span class="step-num">03</span>
-        <h3>Odbierasz auto jak nowe</h3>
-        <p>Pokazujemy efekt, podpowiadamy jak go utrzymać. Płacisz dopiero po zakończonej pracy.</p>
-      </li>
-    </ol>
+    <p class="dop r">Dojazd do 10&nbsp;km od Mogilna w&nbsp;cenie, dalej 1,50&nbsp;zł za kilometr.</p>
   </div>
 </section>
 
-<!-- ============ PAKIETY ============ -->
-<section class="section section-alt" id="pakiety">
-  <div class="container">
-    <header class="section-head reveal">
-      <p class="eyebrow">02 — Cennik</p>
-      <h2 class="section-title">Wybierz swój poziom<br>blasku</h2>
-      <p class="section-lead">
-        Ceny dotyczą samochodów osobowych. Dojazd na terenie Mogilna oraz do 10 km
-        jest w cenie usługi — powyżej doliczamy 1,50 zł za kilometr.
-      </p>
-    </header>
+<!-- ============ REZERWACJA ============ -->
+<section class="s" id="rezerwacja">
+  <div class="w">
+    <div class="karta r" id="karta">
 
-    <div class="plans">
-
-      <article class="plan reveal">
-        <h3 class="plan-name">ODŚWIEŻENIE</h3>
-        <p class="plan-desc">Wnętrze wraca do porządku. Podstawa na co dzień.</p>
-        <p class="plan-price"><span class="price-value">200</span> <span class="price-cur">zł</span></p>
-        <ul class="plan-list">
-          <li>Dokładne odkurzanie wnętrza</li>
-          <li>Czyszczenie plastików, deski rozdzielczej i ekranów</li>
-          <li>Mycie szyb</li>
-        </ul>
-        <p class="plan-time">ok. 2 h</p>
-        <a class="btn btn-outline btn-block" href="#rezerwacja" data-service="odswiezenie">Rezerwuję Odświeżenie</a>
-      </article>
-
-      <article class="plan plan-featured reveal" data-delay="1">
-        <span class="plan-tag">Najczęściej wybierany</span>
-        <h3 class="plan-name">BLASK</h3>
-        <p class="plan-desc">Środek i lakier w jednym podejściu.</p>
-        <p class="plan-price"><span class="price-value">300</span> <span class="price-cur">zł</span></p>
-        <ul class="plan-list">
-          <li>Wszystko z pakietu Odświeżenie</li>
-          <li>Niewidzialna wycieraczka</li>
-          <li>Mycie zewnętrzne metodą rinseless</li>
-        </ul>
-        <p class="plan-time">ok. 3 h</p>
-        <a class="btn btn-primary btn-block" href="#rezerwacja" data-service="blask">Rezerwuję Blask</a>
-      </article>
-
-      <article class="plan reveal" data-delay="2">
-        <h3 class="plan-name">DIAMENT</h3>
-        <p class="plan-desc">Pełen reset auta. Efekt, który widać z daleka.</p>
-        <p class="plan-price"><span class="price-value">450</span> <span class="price-cur">zł</span></p>
-        <ul class="plan-list">
-          <li>Wszystko z pakietu Blask</li>
-          <li>Woskowanie lakieru</li>
-          <li>Pranie tapicerki materiałowej</li>
-          <li>Czyszczenie boczków i podsufitki</li>
-          <li>Mycie felg i czernidło do opon</li>
-        </ul>
-        <p class="plan-time">ok. 5 h</p>
-        <a class="btn btn-outline btn-block" href="#rezerwacja" data-service="diament">Rezerwuję Diament</a>
-      </article>
-    </div>
-
-    <!-- Pakiet dla sprzedających auto -->
-    <article class="plan-wide reveal">
-      <div class="plan-wide-main">
-        <h3 class="plan-name">SZYBKA SPRZEDAŻ</h3>
-        <p class="plan-desc">
-          Auto przygotowane pod ogłoszenie — razem z gotowymi zdjęciami.
-          Czyste auto na dobrych zdjęciach sprzedaje się szybciej i drożej.
-        </p>
-        <ul class="plan-list">
-          <li>Wszystko z pakietu Diament</li>
-          <li>Profesjonalna sesja zdjęciowa auta</li>
-          <li>Zdjęcia na wskazany adres e-mail w ciągu 24 h od sesji</li>
-        </ul>
-      </div>
-      <div class="plan-wide-side">
-        <p class="plan-price-custom">wycena<br>indywidualna</p>
-        <a class="btn btn-primary btn-block" href="#rezerwacja" data-service="sprzedaz">Zapytaj o wycenę</a>
-      </div>
-    </article>
-
-    <!-- Dodatki -->
-    <h3 class="addons-title reveal">Dodatki</h3>
-    <ul class="addons reveal">
-      <li><span>Niewidzialna wycieraczka</span><b>50 zł</b></li>
-      <li><span>Mycie felg</span><b>40 zł</b></li>
-      <li><span>Mycie zewnętrzne metodą rinseless + woskowanie</span><b>80 zł</b></li>
-      <li>
-        <span>Pranie tapicerki skórzanej</span>
-        <b>150 zł <small>/ +50 zł do pakietu Diament</small></b>
-      </li>
-    </ul>
-
-    <p class="plans-note reveal">
-      Dodatki dopiszesz w uwagach przy rezerwacji. Nie wiesz, co wybrać? Wyślij zdjęcia auta na
-      <a href="https://wa.me/48601666113" target="_blank" rel="noopener">WhatsApp</a>
-      lub <a href="tel:+48601666113">zadzwoń</a> — doradzimy uczciwie.
-    </p>
-  </div>
-</section>
-
-<!-- ============ EFEKTY / GALERIA ============ -->
-<section class="section" id="efekty">
-  <div class="container">
-    <header class="section-head reveal">
-      <p class="eyebrow">03 — Efekty</p>
-      <h2 class="section-title">Przed i po</h2>
-      <p class="section-lead">Przesuń suwak, żeby zobaczyć różnicę.</p>
-    </header>
-
-    <!-- Suwak przed/po — podmień pliki w assets/img/ -->
-    <div class="ba reveal" id="ba">
-      <img class="ba-img ba-after" src="assets/img/po.jpg" alt="Auto po detailingu — odświeżony, błyszczący lakier" width="1200" height="800" loading="lazy" decoding="async">
-      <div class="ba-before-wrap" id="baBeforeWrap">
-        <img class="ba-img ba-before" src="assets/img/przed.jpg" alt="Auto przed detailingiem — matowy, zakurzony lakier" width="1200" height="800" loading="lazy" decoding="async">
-      </div>
-      <div class="ba-handle" id="baHandle" aria-hidden="true">
-        <span class="ba-line"></span>
-        <span class="ba-knob">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 7 5 12l4.5 5M14.5 7l4.5 5-4.5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </span>
-      </div>
-      <span class="ba-label ba-label-l">Przed</span>
-      <span class="ba-label ba-label-r">Po</span>
-      <input class="ba-range" id="baRange" type="range" min="0" max="100" value="50" step="0.1" aria-label="Porównanie przed i po — przesuń, aby odsłonić">
-    </div>
-
-  </div>
-</section>
-
-<!-- ============ GALERIA ============ -->
-<section class="section section-alt" id="galeria">
-  <div class="container">
-    <header class="section-head reveal">
-      <p class="eyebrow">04 — Galeria</p>
-      <h2 class="section-title">Nasze realizacje</h2>
-      <p class="section-lead">Kilka kadrów z pracy — od mycia po gotowy efekt.</p>
-    </header>
-
-    <!-- Zdjęcia przykładowe: podmień na własne realizacje. -->
-    <div class="gallery" aria-label="Galeria realizacji">
-      <figure class="shot reveal"><img src="assets/img/galeria-1-mycie.jpg" alt="Mycie detailingowe — auto pokryte pianą aktywną" width="800" height="1000" loading="lazy" decoding="async"></figure>
-      <figure class="shot reveal" data-delay="1"><img src="assets/img/galeria-2-wnetrze.jpg" alt="Czyszczenie wnętrza auta przy otwartych drzwiach" width="800" height="1000" loading="lazy" decoding="async"></figure>
-      <figure class="shot reveal" data-delay="2"><img src="assets/img/galeria-3-korekta.jpg" alt="Woskowanie lakieru maszyną polerską" width="800" height="1000" loading="lazy" decoding="async"></figure>
-      <figure class="shot reveal" data-delay="3"><img src="assets/img/galeria-4-felgi.jpg" alt="Czyszczenie felgi ściereczką z mikrofibry" width="800" height="1000" loading="lazy" decoding="async"></figure>
-      <figure class="shot reveal" data-delay="4"><img src="assets/img/galeria-5-powloki.jpg" alt="Chemia i sprzęt do detailingu przygotowane do pracy" width="800" height="1000" loading="lazy" decoding="async"></figure>
-      <figure class="shot reveal" data-delay="5"><img src="assets/img/galeria-6-dojazd.jpg" alt="Mycie auta myjką ciśnieniową na miejscu u klienta" width="800" height="1000" loading="lazy" decoding="async"></figure>
-    </div>
-
-    <p class="gallery-note reveal">
-      Więcej realizacji na
-      <a href="https://www.instagram.com/diamentmobiledetailing" target="_blank" rel="noopener">Instagramie</a>
-      i <a href="https://www.facebook.com/profile.php?id=61570964816550" target="_blank" rel="noopener">Facebooku</a>.
-    </p>
-  </div>
-</section>
-
-<!-- ============ FAQ ============ -->
-<section class="section" id="faq">
-  <div class="container container-narrow">
-    <header class="section-head reveal">
-      <p class="eyebrow">05 — FAQ</p>
-      <h2 class="section-title">Najczęstsze pytania</h2>
-    </header>
-
-    <div class="faq reveal">
-      <details>
-        <summary>Czy potrzebujecie mojej wody i prądu?</summary>
-        <div class="faq-body"><p>Ustalamy to przy umawianiu wizyty. Najwygodniej, jeśli jest dostęp do prądu — jeśli go nie ma, powiedz o tym od razu, dobierzemy zakres usługi tak, żeby wszystko się udało.</p></div>
-      </details>
-      <details>
-        <summary>Ile trwa usługa?</summary>
-        <div class="faq-body"><p>Około 2 godzin przy pakiecie Odświeżenie, 3 godziny przy pakiecie Blask i około 5 godzin przy pakiecie Diament. Dokładny czas zależy od stanu auta — podajemy go przy umawianiu.</p></div>
-      </details>
-      <details>
-        <summary>Co to jest mycie metodą rinseless?</summary>
-        <div class="faq-body"><p>To mycie bez węża i bieżącej wody — specjalny preparat otula brud, dzięki czemu bezpiecznie zbieramy go mikrofibrą. Możemy więc umyć auto pod blokiem albo na parkingu pod pracą, nie robiąc bałaganu i nie zużywając setek litrów wody.</p></div>
-      </details>
-      <details>
-        <summary>Czy pracujecie zimą i przy złej pogodzie?</summary>
-        <div class="faq-body"><p>Tak. Mycie metodą rinseless nie wymaga podłączenia do wody, a przy woskowaniu i praniu tapicerki przyda się osłonięte miejsce — garaż, wiata albo hala.</p></div>
-      </details>
-      <details>
-        <summary>Jak mogę zapłacić?</summary>
-        <div class="faq-body"><p>Gotówką lub przelewem po zakończonej pracy. Fakturę wystawiamy na życzenie — wystarczy powiedzieć przy umawianiu.</p></div>
-      </details>
-      <details>
-        <summary>Czy zajmujecie się autami po zakupie / przed sprzedażą?</summary>
-        <div class="faq-body"><p>Tak, to jeden z najczęstszych powodów wizyt. Auto przygotowane do sprzedaży sprzedaje się szybciej i drożej — a po zakupie warto zacząć od porządnego resetu wnętrza.</p></div>
-      </details>
-      <details>
-        <summary>Jak długo utrzyma się efekt?</summary>
-        <div class="faq-body"><p>Woskowanie z pakietu Diament chroni lakier zwykle przez kilka miesięcy, a niewidzialna wycieraczka na szybie działa mniej więcej tyle samo. Podpowiemy, jak myć auto, żeby przedłużyć efekt.</p></div>
-      </details>
-      <details>
-        <summary>Ile kosztuje dojazd?</summary>
-        <div class="faq-body"><p>Baza to gmina Mogilno, 88-300. Na terenie Mogilna i w promieniu 10 km dojazd jest w cenie usługi, powyżej doliczamy 1,50 zł za każdy kilometr. Jeździmy między innymi do Strzelna, Trzemeszna, Gębic, Janikowa, Barcina, Kruszwicy, Inowrocławia, Gniezna i Żnina — zapytaj o swoją miejscowość, zwykle da się umówić. Cennik dotyczy samochodów osobowych; przy większych autach ustalamy cenę indywidualnie.</p></div>
-      </details>
-    </div>
-  </div>
-</section>
-
-<!-- ============ REZERWACJA ONLINE ============ -->
-<section class="section section-alt" id="rezerwacja">
-  <div class="container container-narrow">
-    <header class="section-head reveal">
-      <p class="eyebrow">06 — Rezerwacja</p>
-      <h2 class="section-title">Zarezerwuj termin<br>w 60 sekund</h2>
-      <p class="section-lead">
-        Wybierz usługę, dzień i godzinę — resztę ustalimy telefonicznie.
-        Rezerwacja jest niezobowiązująca, potwierdzamy ją przed wizytą.
-      </p>
-    </header>
-
-    <div class="booking reveal" id="booking" data-state="loading">
-
-      <ol class="bk-steps" id="bkSteps" aria-label="Postęp rezerwacji">
-        <li class="is-active"><span>1</span> Usługa</li>
-        <li><span>2</span> Dodatki</li>
-        <li><span>3</span> Termin</li>
-        <li><span>4</span> Dane</li>
-      </ol>
-
-      <!-- KROK 1 — usługa -->
-      <div class="bk-panel" data-panel="1">
-        <div class="bk-services" id="bkServices">
-          <p class="bk-loading">Wczytywanie dostępnych usług…</p>
+      <!-- 1. termin -->
+      <form class="wid jest" id="w-termin" novalidate>
+        <div>
+          <h2 tabindex="-1">Wybierz termin.</h2>
+          <fieldset>
+            <legend class="vh">Usługa</legend>
+            <div class="g usl" id="uslugi-lista"></div>
+          </fieldset>
+          <details class="dodatki" id="dodatki" hidden>
+            <summary>Dodatki</summary>
+            <div class="g" id="dodatki-lista"></div>
+          </details>
         </div>
-      </div>
+        <div>
+          <fieldset>
+            <legend class="vh">Dzień</legend>
+            <div class="mies">
+              <span id="miesiac"></span>
+              <button class="strz wst" id="wczesniej" type="button" aria-label="Wcześniejsze dni" disabled></button>
+              <button class="strz" id="pozniej" type="button" aria-label="Późniejsze dni" disabled></button>
+            </div>
+            <div class="dni" id="dni"></div>
+          </fieldset>
+          <fieldset>
+            <legend class="vh">Godzina</legend>
+            <div class="g god" id="godziny"></div>
+          </fieldset>
+          <button class="wiecej" id="wiecej" type="button" hidden>Więcej godzin</button>
+          <p class="zle" id="zle-termin" role="alert"></p>
+          <button class="btn dalej" type="submit">Dalej</button>
+        </div>
+      </form>
 
-      <!-- KROK 2 — dodatki -->
-      <div class="bk-panel" data-panel="2" hidden>
-        <p class="bk-intro">Możesz dobrać dodatki do pakietu. Ten krok możesz pominąć.</p>
-        <div class="bk-addons" id="bkAddons"></div>
-      </div>
-
-      <!-- KROK 3 — termin -->
-      <div class="bk-panel" data-panel="3" hidden>
-        <p class="bk-label">Wybierz dzień</p>
-        <div class="bk-days" id="bkDays" role="group" aria-label="Dostępne dni"></div>
-        <p class="bk-label">Wybierz godzinę rozpoczęcia</p>
-        <div class="bk-slots" id="bkSlots" role="group" aria-label="Dostępne godziny"></div>
-      </div>
-
-      <!-- KROK 4 — dane -->
-      <div class="bk-panel" data-panel="4" hidden>
-        <p class="bk-intro">To strona pokazowa, więc rezerwacja jest próbna. Twoich danych nie zapisujemy.</p>
-        <form id="bkForm" novalidate>
-          <div class="bk-fields">
-            <div class="field">
-              <label for="bk-name">Imię i nazwisko <span aria-hidden="true">*</span></label>
-              <input id="bk-name" name="name" type="text" autocomplete="name" required placeholder="Jan Kowalski">
-              <p class="field-error" data-error-for="bk-name"></p>
+      <!-- 2. dane -->
+      <form class="wid" id="w-dane" novalidate>
+        <div>
+          <h2 tabindex="-1">Twoje dane.</h2>
+          <p class="pod"><b id="wybor-usluga"></b><br><span id="wybor-termin"></span></p>
+          <button class="wiecej" id="zmien" type="button">Zmień termin</button>
+        </div>
+        <div>
+          <div class="pola">
+            <div class="pole">
+              <label for="f-imie">Imię</label>
+              <input id="f-imie" name="name" type="text" autocomplete="name" maxlength="80" required aria-describedby="z-imie">
+              <p class="zle" id="z-imie"></p>
             </div>
-            <div class="field">
-              <label for="bk-phone">Telefon <span aria-hidden="true">*</span></label>
-              <input id="bk-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="600 000 000">
-              <p class="field-error" data-error-for="bk-phone"></p>
+            <div class="pole">
+              <label for="f-tel">Telefon</label>
+              <input id="f-tel" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="24" required aria-describedby="z-tel">
+              <p class="zle" id="z-tel"></p>
             </div>
-            <div class="field">
-              <label for="bk-car">Marka i model auta</label>
-              <input id="bk-car" name="car" type="text" placeholder="np. Audi A4 B8">
+            <div class="pole">
+              <label for="f-adres">Gdzie stoi auto <small>opcjonalnie</small></label>
+              <input id="f-adres" name="address" type="text" autocomplete="street-address" maxlength="160">
             </div>
-            <div class="field">
-              <label for="bk-address">Adres wizyty</label>
-              <input id="bk-address" name="address" type="text" autocomplete="street-address" placeholder="Ulica, miejscowość">
-              <p class="field-hint">Tam, gdzie stoi auto — dom, praca, firma.</p>
-            </div>
-            <div class="field field-wide">
-              <label for="bk-email">E-mail (opcjonalnie)</label>
-              <input id="bk-email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="jan@example.com">
-            </div>
-            <div class="field field-wide">
-              <label for="bk-notes">Uwagi</label>
-              <textarea id="bk-notes" name="notes" rows="3" placeholder="Np. auto po zimie, plamy na tapicerce, brak dostępu do prądu."></textarea>
+            <div class="pole">
+              <label for="f-auto">Marka i&nbsp;model <small>opcjonalnie</small></label>
+              <input id="f-auto" name="car" type="text" autocomplete="off" maxlength="80">
             </div>
           </div>
-        </form>
-      </div>
-
-      <!-- KROK 5 — potwierdzenie -->
-      <div class="bk-panel bk-done" data-panel="5" hidden>
-        <div class="bk-done-mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><path d="M9.6 16.2 5.4 12l-1.4 1.4 5.6 5.6L20.4 8.2 19 6.8z"/></svg>
+          <p class="uwaga">To strona pokazowa: rezerwacja jest próbna, a&nbsp;Twoich danych nie zapisujemy.</p>
+          <p class="zle" id="zle-dane" role="alert"></p>
+          <button class="btn dalej" id="wyslij" type="submit">Zarezerwuj</button>
         </div>
-        <h3>Rezerwacja próbna gotowa</h3>
-        <p class="bk-done-text">
-          Nikt jej nie zrealizuje, bo to strona pokazowa. Na prawdziwej stronie firma
-          od razu zobaczyłaby ją w swoim panelu.
-        </p>
-        <dl class="bk-receipt" id="bkReceipt"></dl>
-        <a class="btn btn-outline btn-block" href="tel:+48601666113">Masz pytanie? Zadzwoń</a>
-      </div>
+      </form>
 
-      <!-- awaria API -->
-      <div class="bk-panel bk-offline" data-panel="0" hidden>
-        <h3>Rezerwacja online jest chwilowo niedostępna</h3>
-        <p class="bk-done-text">Umówimy Cię telefonicznie — to zajmie chwilę.</p>
-        <a class="btn btn-primary btn-block" href="tel:+48601666113">Zadzwoń — 601 666 113</a>
-      </div>
-
-      <div class="bk-foot" id="bkFoot">
-        <p class="bk-summary" id="bkSummary"></p>
-        <p class="bk-error" id="bkError" role="alert"></p>
-        <div class="bk-nav">
-          <button class="btn btn-outline" type="button" id="bkBack" hidden>Wstecz</button>
-          <button class="btn btn-primary" type="button" id="bkNext" disabled>Dalej</button>
+      <!-- 3. gotowe -->
+      <div class="wid" id="w-gotowe">
+        <div>
+          <svg class="ptak" viewBox="0 0 36 36" aria-hidden="true"><path d="m11.5 18.5 4.5 4.5 9-10"/></svg>
+          <h2 tabindex="-1">Zarezerwowane.</h2>
+          <p class="pod">To była próba, więc nikt nie przyjedzie. Na prawdziwej stronie firma od razu zobaczyłaby Twój termin w&nbsp;swoim panelu.</p>
         </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ============ KONTAKT ============ -->
-<section class="section" id="kontakt">
-  <div class="container">
-    <header class="section-head reveal">
-      <p class="eyebrow">07 — Kontakt</p>
-      <h2 class="section-title">Wolisz porozmawiać?</h2>
-      <p class="section-lead">Zadzwoń albo napisz — odpowiadamy na bieżąco.</p>
-    </header>
-
-    <div class="contact-grid">
-      <div class="contact-info reveal">
-        <a class="contact-row contact-row-main" href="tel:+48601666113">
-          <span class="contact-ico"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M2.5 5.5c0-1.1.9-2 2-2h2.1c.9 0 1.7.6 1.9 1.5l.7 2.6c.2.8-.1 1.6-.8 2l-1.3.8a13.5 13.5 0 0 0 6.5 6.5l.8-1.3c.4-.7 1.2-1 2-.8l2.6.7c.9.2 1.5 1 1.5 1.9v2.1c0 1.1-.9 2-2 2A17.5 17.5 0 0 1 2.5 5.5Z"/></svg></span>
-          <span><small>Telefon</small><strong>601 666 113</strong></span>
-        </a>
-
-        <a class="contact-row" href="https://wa.me/48601666113" target="_blank" rel="noopener">
-          <span class="contact-ico"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15l-1.3 4.8 5-1.3A10 10 0 1 0 12 2Zm0 1.9a8.1 8.1 0 1 1-4.2 15l-.3-.2-2.9.8.8-2.9-.2-.3A8.1 8.1 0 0 1 12 3.9Zm-3.4 4c-.2 0-.5.1-.7.3-.3.3-.9.9-.9 2.1s.9 2.4 1 2.6c.1.2 1.8 2.9 4.5 3.9 2.2.9 2.6.7 3.1.7.5 0 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.6-.3-1.6-.8c-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.6 6.6 0 0 1-3.3-2.9c-.1-.2 0-.4.1-.5l.4-.5c.1-.2.2-.3.3-.5v-.5l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.3Z"/></svg></span>
-          <span><small>WhatsApp</small><strong>Wyślij zdjęcia auta</strong></span>
-        </a>
-
-        <a class="contact-row" href="mailto:diamentmobiledetailing@gmail.com">
-          <span class="contact-ico"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h18a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Zm1 2.5V17h16V7.5l-8 5-8-5ZM5.6 7l6.4 4 6.4-4H5.6Z"/></svg></span>
-          <span><small>E-mail</small><strong>diamentmobiledetailing@gmail.com</strong></span>
-        </a>
-
-        <a class="contact-row" href="https://www.instagram.com/diamentmobiledetailing" target="_blank" rel="noopener">
-          <span class="contact-ico"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2.2c3.2 0 3.6 0 4.9.1 1.2.1 1.8.2 2.2.4.6.2 1 .5 1.4.9.4.4.7.8.9 1.4.2.4.4 1 .4 2.2.1 1.3.1 1.7.1 4.9s0 3.6-.1 4.9c-.1 1.2-.2 1.8-.4 2.2-.2.6-.5 1-.9 1.4-.4.4-.8.7-1.4.9-.4.2-1 .4-2.2.4-1.3.1-1.7.1-4.9.1s-3.6 0-4.9-.1c-1.2-.1-1.8-.2-2.2-.4-.6-.2-1-.5-1.4-.9-.4-.4-.7-.8-.9-1.4-.2-.4-.4-1-.4-2.2C2.2 15.6 2.2 15.2 2.2 12s0-3.6.1-4.9c.1-1.2.2-1.8.4-2.2.2-.6.5-1 .9-1.4.4-.4.8-.7 1.4-.9.4-.2 1-.4 2.2-.4C8.4 2.2 8.8 2.2 12 2.2Zm0 1.8c-3.1 0-3.5 0-4.7.1-.9 0-1.4.2-1.7.3-.4.2-.7.4-1 .7-.3.3-.5.6-.7 1-.1.3-.3.8-.3 1.7-.1 1.2-.1 1.6-.1 4.7s0 3.5.1 4.7c0 .9.2 1.4.3 1.7.2.4.4.7.7 1 .3.3.6.5 1 .7.3.1.8.3 1.7.3 1.2.1 1.6.1 4.7.1s3.5 0 4.7-.1c.9 0 1.4-.2 1.7-.3.4-.2.7-.4 1-.7.3-.3.5-.6.7-1 .1-.3.3-.8.3-1.7.1-1.2.1-1.6.1-4.7s0-3.5-.1-4.7c0-.9-.2-1.4-.3-1.7-.2-.4-.4-.7-.7-1-.3-.3-.6-.5-1-.7-.3-.1-.8-.3-1.7-.3-1.2-.1-1.6-.1-4.7-.1Zm0 3.1a4.9 4.9 0 1 1 0 9.8 4.9 4.9 0 0 1 0-9.8Zm0 8.1a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Zm6.2-8.3a1.1 1.1 0 1 1-2.3 0 1.1 1.1 0 0 1 2.3 0Z"/></svg></span>
-          <span><small>Instagram</small><strong>@diamentmobiledetailing</strong></span>
-        </a>
-
-        <a class="contact-row" href="https://www.facebook.com/profile.php?id=61570964816550" target="_blank" rel="noopener">
-          <span class="contact-ico"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M13.5 21v-8h2.7l.4-3.1h-3.1V7.9c0-.9.25-1.5 1.55-1.5h1.65V3.6c-.3 0-1.3-.1-2.45-.1-2.4 0-4.05 1.5-4.05 4.2v2.2H7.5V13h2.7v8h3.3Z"/></svg></span>
-          <span><small>Facebook</small><strong>Diament Mobile Detailing</strong></span>
-        </a>
-
-        <div class="contact-row contact-row-static">
-          <span class="contact-ico"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 1 7 7c0 5-7 13-7 13S5 14 5 9a7 7 0 0 1 7-7Zm0 2a5 5 0 0 0-5 5c0 2.6 2.9 7.2 5 10 2.1-2.8 5-7.4 5-10a5 5 0 0 0-5-5Zm0 2.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5Z"/></svg></span>
-          <span><small>Obszar</small><strong>Mogilno, 88-300 i okolice</strong></span>
+        <div>
+          <dl class="par" id="paragon"></dl>
+          <button class="btn jasny" id="nowa" type="button">Zarezerwuj jeszcze raz</button>
         </div>
       </div>
 
-      <aside class="contact-side reveal" data-delay="1">
-        <h3 class="contact-side-title">Godziny pracy</h3>
-        <ul class="hours" id="hoursList">
-          <li><span>Poniedziałek – piątek</span><strong>08:00 – 18:00</strong></li>
-          <li><span>Sobota</span><strong>09:00 – 15:00</strong></li>
-          <li><span>Niedziela</span><strong>nieczynne</strong></li>
-        </ul>
-        <p class="contact-side-note">
-          Godziny wizyt ustalamy indywidualnie — w razie potrzeby zaczynamy wcześniej
-          albo pracujemy w weekend.
-        </p>
-        <a class="btn btn-primary btn-block" href="#rezerwacja">
-          <svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M7 2v2h10V2h2v2h2a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h2V2h2Zm13 8H4v9h16v-9Zm0-4H4v2h16V6Zm-9 5h6v2h-6v-2Z"/></svg>
-          Rezerwuj termin online
-        </a>
-      </aside>
+      <!-- rezerwacja nie odpowiada albo przeglądarka nie obsługuje skryptów -->
+      <div class="wid" id="w-awaria">
+        <div>
+          <h2 tabindex="-1">Zadzwoń do nas.</h2>
+          <p class="pod">Rezerwacja online chwilowo nie działa. Umówimy termin przez telefon.</p>
+        </div>
+        <div><a class="btn" href="tel:+48601666113">601&nbsp;666&nbsp;113</a></div>
+      </div>
+
     </div>
   </div>
 </section>
 
 </main>
 
-<!-- ============ FOOTER ============ -->
-<footer class="site-footer">
-  <div class="container footer-inner">
-    <a class="brand brand-footer" href="#top">
-      <svg class="brand-mark" viewBox="0 0 200 180" aria-hidden="true"><use href="#diament-mark"></use></svg>
-      <span class="brand-text">
-        <span class="brand-name">DIAMENT</span>
-        <span class="brand-sub">Mobile&nbsp;Detailing</span>
-      </span>
-    </a>
-
-    <p class="footer-claim">Standard, który podjeżdża pod Twoje drzwi.</p>
-
-    <nav class="footer-nav" aria-label="Nawigacja w stopce">
-      <a href="#proces">Jak to działa</a>
-      <a href="#pakiety">Cennik</a>
-      <a href="#efekty">Przed i po</a>
-      <a href="#galeria">Galeria</a>
-      <a href="#faq">FAQ</a>
-      <a href="#rezerwacja">Rezerwacja</a>
-      <a href="#kontakt">Kontakt</a>
-    </nav>
-
-    <div class="footer-social">
-      <a href="https://www.instagram.com/diamentmobiledetailing" target="_blank" rel="noopener" aria-label="Instagram">
-        <svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2.2c3.2 0 3.6 0 4.9.1 1.2.1 1.8.2 2.2.4.6.2 1 .5 1.4.9.4.4.7.8.9 1.4.2.4.4 1 .4 2.2.1 1.3.1 1.7.1 4.9s0 3.6-.1 4.9c-.1 1.2-.2 1.8-.4 2.2-.2.6-.5 1-.9 1.4-.4.4-.8.7-1.4.9-.4.2-1 .4-2.2.4-1.3.1-1.7.1-4.9.1s-3.6 0-4.9-.1c-1.2-.1-1.8-.2-2.2-.4-.6-.2-1-.5-1.4-.9-.4-.4-.7-.8-.9-1.4-.2-.4-.4-1-.4-2.2C2.2 15.6 2.2 15.2 2.2 12s0-3.6.1-4.9c.1-1.2.2-1.8.4-2.2.2-.6.5-1 .9-1.4.4-.4.8-.7 1.4-.9.4-.2 1-.4 2.2-.4C8.4 2.2 8.8 2.2 12 2.2Zm0 1.8c-3.1 0-3.5 0-4.7.1-.9 0-1.4.2-1.7.3-.4.2-.7.4-1 .7-.3.3-.5.6-.7 1-.1.3-.3.8-.3 1.7-.1 1.2-.1 1.6-.1 4.7s0 3.5.1 4.7c0 .9.2 1.4.3 1.7.2.4.4.7.7 1 .3.3.6.5 1 .7.3.1.8.3 1.7.3 1.2.1 1.6.1 4.7.1s3.5 0 4.7-.1c.9 0 1.4-.2 1.7-.3.4-.2.7-.4 1-.7.3-.3.5-.6.7-1 .1-.3.3-.8.3-1.7.1-1.2.1-1.6.1-4.7s0-3.5-.1-4.7c0-.9-.2-1.4-.3-1.7-.2-.4-.4-.7-.7-1-.3-.3-.6-.5-1-.7-.3-.1-.8-.3-1.7-.3-1.2-.1-1.6-.1-4.7-.1Zm0 3.1a4.9 4.9 0 1 1 0 9.8 4.9 4.9 0 0 1 0-9.8Zm0 8.1a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Zm6.2-8.3a1.1 1.1 0 1 1-2.3 0 1.1 1.1 0 0 1 2.3 0Z"/></svg>
-      </a>
-      <a href="https://www.facebook.com/profile.php?id=61570964816550" target="_blank" rel="noopener" aria-label="Facebook">
-        <svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M13.5 21v-8h2.7l.4-3.1h-3.1V7.9c0-.9.25-1.5 1.55-1.5h1.65V3.6c-.3 0-1.3-.1-2.45-.1-2.4 0-4.05 1.5-4.05 4.2v2.2H7.5V13h2.7v8h3.3Z"/></svg>
-      </a>
-      <a href="tel:+48601666113" aria-label="Zadzwoń">
-        <svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M2.5 5.5c0-1.1.9-2 2-2h2.1c.9 0 1.7.6 1.9 1.5l.7 2.6c.2.8-.1 1.6-.8 2l-1.3.8a13.5 13.5 0 0 0 6.5 6.5l.8-1.3c.4-.7 1.2-1 2-.8l2.6.7c.9.2 1.5 1 1.5 1.9v2.1c0 1.1-.9 2-2 2A17.5 17.5 0 0 1 2.5 5.5Z"/></svg>
-      </a>
+<!-- ============ KONTAKT ============ -->
+<footer class="st" id="kontakt">
+  <div class="w">
+    <div class="kon r">
+      <div>
+        <h2>Masz pytanie?</h2>
+        <p id="godziny-pracy">pon.–pt. 8:00–18:00, sob. 9:00–15:00</p>
+      </div>
+      <a class="tel" href="tel:+48601666113">601&nbsp;666&nbsp;113</a>
     </div>
-
-    <p class="footer-legal">
-      © <span id="year">2026</span> DIAMENT Mobile Detailing · Mogilno 88-300
-      · <a class="footer-admin" href="/admin/" rel="nofollow">Panel</a><br>
-      Strona pokazowa, projekt: <a class="footer-admin" href="https://www.gowebly.pl/">GoWebly</a>. Rezerwacje są próbne.
-    </p>
+    <div class="dol">
+      <a class="logo" href="#gora" aria-label="DIAMENT, początek strony"><svg width="26" height="24" aria-hidden="true"><use href="#znak"/></svg>DIAMENT</a>
+      <span>Mogilno i&nbsp;okolice</span>
+      <span class="soc"><a href="https://www.instagram.com/diamentmobiledetailing" target="_blank" rel="noopener">Instagram</a><a href="https://www.facebook.com/profile.php?id=61570964816550" target="_blank" rel="noopener">Facebook</a></span>
+      <span>Strona pokazowa, projekt: <a href="https://www.gowebly.pl/">GoWebly</a></span>
+      <a href="/admin/" rel="nofollow">Panel</a>
+    </div>
   </div>
 </footer>
 
-<!-- ============ MOBILNY PASEK AKCJI ============ -->
-<div class="action-bar" id="actionBar">
-  <a class="ab-btn ab-primary" href="tel:+48601666113">
-    <svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M2.5 5.5c0-1.1.9-2 2-2h2.1c.9 0 1.7.6 1.9 1.5l.7 2.6c.2.8-.1 1.6-.8 2l-1.3.8a13.5 13.5 0 0 0 6.5 6.5l.8-1.3c.4-.7 1.2-1 2-.8l2.6.7c.9.2 1.5 1 1.5 1.9v2.1c0 1.1-.9 2-2 2A17.5 17.5 0 0 1 2.5 5.5Z"/></svg>
-    Zadzwoń
-  </a>
-  <a class="ab-btn ab-secondary" href="#rezerwacja">
-    <svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M7 2v2h10V2h2v2h2a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h2V2h2Zm13 8H4v9h16v-9Zm0-4H4v2h16V6Zm-9 5h6v2h-6v-2Z"/></svg>
-    Rezerwuj
-  </a>
-</div>
-
-<!-- ============ DANE STRUKTURALNE (SEO / Google) ============ -->
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": ["LocalBusiness", "AutoWash"],
   "name": "DIAMENT Mobile Detailing",
-  "description": "Ekskluzywna kosmetyka samochodowa z dojazdem do klienta. Czyszczenie wnętrza, mycie metodą rinseless, woskowanie, pranie tapicerki i sesja zdjęciowa auta przed sprzedażą.",
+  "description": "Detailing z dojazdem do klienta: wnętrze, mycie z zewnątrz, wosk, pranie tapicerki i zdjęcia auta przed sprzedażą.",
   "telephone": "+48601666113",
   "email": "diamentmobiledetailing@gmail.com",
   "priceRange": "200-450 PLN",
-  "currenciesAccepted": "PLN",
-  "hasOfferCatalog": {
-    "@type": "OfferCatalog",
-    "name": "Pakiety detailingu mobilnego",
-    "itemListElement": [
-      {
-        "@type": "Offer",
-        "price": "200",
-        "priceCurrency": "PLN",
-        "itemOffered": { "@type": "Service", "name": "Pakiet Odświeżenie — detailing wnętrza" }
-      },
-      {
-        "@type": "Offer",
-        "price": "300",
-        "priceCurrency": "PLN",
-        "itemOffered": { "@type": "Service", "name": "Pakiet Blask — wnętrze i mycie rinseless" }
-      },
-      {
-        "@type": "Offer",
-        "price": "450",
-        "priceCurrency": "PLN",
-        "itemOffered": { "@type": "Service", "name": "Pakiet Diament — woskowanie i pranie tapicerki" }
-      },
-      {
-        "@type": "Offer",
-        "itemOffered": { "@type": "Service", "name": "Pakiet Szybka sprzedaż — przygotowanie auta i sesja zdjęciowa" }
-      }
-    ]
-  },
-  "address": {
-    "@type": "PostalAddress",
-    "addressLocality": "Mogilno",
-    "postalCode": "88-300",
-    "addressRegion": "kujawsko-pomorskie",
-    "addressCountry": "PL"
-  },
-  "areaServed": [
-    { "@type": "City", "name": "Mogilno" },
-    { "@type": "City", "name": "Strzelno" },
-    { "@type": "City", "name": "Trzemeszno" },
-    { "@type": "City", "name": "Janikowo" },
-    { "@type": "City", "name": "Barcin" },
-    { "@type": "City", "name": "Inowrocław" },
-    { "@type": "City", "name": "Gniezno" }
-  ],
-  "sameAs": [
-    "https://www.instagram.com/diamentmobiledetailing",
-    "https://www.facebook.com/profile.php?id=61570964816550"
-  ]
+  "address": { "@type": "PostalAddress", "addressLocality": "Mogilno", "postalCode": "88-300", "addressRegion": "kujawsko-pomorskie", "addressCountry": "PL" },
+  "areaServed": ["Mogilno", "Strzelno", "Trzemeszno", "Janikowo", "Barcin", "Inowrocław", "Gniezno"],
+  "sameAs": ["https://www.instagram.com/diamentmobiledetailing", "https://www.facebook.com/profile.php?id=61570964816550"]
 }
 </script>
-
-<script src="assets/js/main.js" defer></script>
 </body>
 </html>

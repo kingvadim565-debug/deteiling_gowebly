@@ -213,7 +213,7 @@
       ['Nowe', s.newCount, true],
       ['Dziś', s.today],
       ['Nadchodzące', s.upcoming],
-      ['Przychód / mies.', fmtPrice(s.monthRevenue || 0)],
+      ['Przychód / mies.', s.monthRevenue ? fmtPrice(s.monthRevenue) : '0 zł'],
     ];
     const box = $('#stats');
     box.innerHTML = '';

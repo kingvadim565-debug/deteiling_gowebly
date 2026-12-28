@@ -50,10 +50,11 @@ const DEFAULT_SETTINGS = {
   },
   // Dodatki doliczane do pakietu. priceInPackage pozwala dać inną cenę,
   // gdy dodatek idzie razem z konkretnym pakietem (np. skóra taniej do Diamentu).
+  // includedIn: pakiety, które już to zawierają, więc strona nie proponuje dodatku.
   addons: [
-    { id: 'wycieraczka', name: 'Niewidzialna wycieraczka',                 price: 50,  duration: 20, active: true, priceInPackage: {} },
-    { id: 'felgi',       name: 'Mycie felg',                               price: 40,  duration: 20, active: true, priceInPackage: {} },
-    { id: 'rinseless',   name: 'Mycie zewnętrzne rinseless + woskowanie',  price: 80,  duration: 45, active: true, priceInPackage: {} },
+    { id: 'wycieraczka', name: 'Niewidzialna wycieraczka',                 price: 50,  duration: 20, active: true, priceInPackage: {}, includedIn: ['blask', 'diament', 'sprzedaz'] },
+    { id: 'felgi',       name: 'Mycie felg',                               price: 40,  duration: 20, active: true, priceInPackage: {}, includedIn: ['diament', 'sprzedaz'] },
+    { id: 'rinseless',   name: 'Mycie z zewnątrz i woskowanie',            price: 80,  duration: 45, active: true, priceInPackage: {}, includedIn: ['blask', 'diament', 'sprzedaz'] },
     { id: 'skora',       name: 'Pranie tapicerki skórzanej',               price: 150, duration: 60, active: true, priceInPackage: { diament: 50 } },
   ],
 
@@ -71,10 +72,10 @@ const DEFAULT_SETTINGS = {
 
   // Cena 0 = „wycena indywidualna" (tak wyświetla się na stronie i w panelu).
   services: [
-    { id: 'odswiezenie', name: 'Pakiet Odświeżenie',    desc: 'Dokładne odkurzanie wnętrza, plastiki, deska rozdzielcza, ekrany, mycie szyb.', price: 200, duration: 120, active: true },
-    { id: 'blask',       name: 'Pakiet Blask',          desc: 'Odświeżenie + niewidzialna wycieraczka i mycie zewnętrzne metodą rinseless.',   price: 300, duration: 180, active: true },
-    { id: 'diament',     name: 'Pakiet Diament',        desc: 'Blask + woskowanie, pranie tapicerki, boczki, podsufitka, felgi i czernidło.',  price: 450, duration: 300, active: true },
-    { id: 'sprzedaz',    name: 'Pakiet Szybka sprzedaż', desc: 'Diament + profesjonalna sesja zdjęciowa auta. Zdjęcia mailem w 24 h.',          price: 0,   duration: 360, active: true },
+    { id: 'odswiezenie', name: 'Pakiet Odświeżenie',    desc: 'Wnętrze, plastiki i szyby.',             price: 200, duration: 120, active: true },
+    { id: 'blask',       name: 'Pakiet Blask',          desc: 'Wnętrze i mycie z zewnątrz.',             price: 300, duration: 180, active: true },
+    { id: 'diament',     name: 'Pakiet Diament',        desc: 'Wosk, pranie tapicerki, felgi i opony.',  price: 450, duration: 300, active: true },
+    { id: 'sprzedaz',    name: 'Pakiet Szybka sprzedaż', desc: 'Pakiet Diament i sesja zdjęciowa auta.',  price: 0,   duration: 360, active: true },
   ],
 };
 
@@ -201,7 +202,7 @@ function resolveAddons(settings, ids, service) {
   const out = [];
   for (const id of wybrane) {
     const a = (settings.addons || []).find(x => x.id === id && x.active !== false);
-    if (!a) continue;
+    if (!a || (a.includedIn || []).includes(service?.id)) continue;
     const nadpisana = a.priceInPackage && service ? a.priceInPackage[service.id] : undefined;
     out.push({
       id: a.id,
@@ -296,6 +297,17 @@ function busyRanges(bookings, date, bufferMin) {
     });
 }
 
+/** Dni ustawowo wolne w Polsce: tych dat nie da się zarezerwować. */
+function jestSwieto(date) {
+  if (['01-01', '01-06', '05-01', '05-03', '08-15', '11-01', '11-11', '12-24', '12-25', '12-26'].includes(date.slice(5))) return true;
+  const r = Number(date.slice(0, 4)), a = r % 19, b = Math.floor(r / 100), c = r % 100;
+  const h = (19 * a + b - Math.floor(b / 4) - Math.floor((b - Math.floor((b + 8) / 25) + 1) / 3) + 15) % 30;
+  const l = (32 + 2 * (b % 4) + 2 * Math.floor(c / 4) - h - (c % 4)) % 7;
+  const n = h + l - 7 * Math.floor((a + 11 * h + 22 * l) / 451) + 114;
+  // niedziela wielkanocna + 1 = poniedziałek, + 60 = Boże Ciało
+  return [1, 60].some(ile => toISO(new Date(r, Math.floor(n / 31) - 1, (n % 31) + 1 + ile)) === date);
+}
+
 /** Lista wolnych godzin dla daty i usługi. */
 function slotsFor(date, service, settings, bookings) {
   if (!isISODate(date)) return [];
@@ -303,7 +315,7 @@ function slotsFor(date, service, settings, bookings) {
   const key = DAY_KEYS[d.getDay()];
   const wd = settings.workDays[key];
   if (!wd || !wd.enabled) return [];
-  if ((settings.blockedDates || []).includes(date)) return [];
+  if ((settings.blockedDates || []).includes(date) || jestSwieto(date)) return [];
 
   const dayBookings = bookings.filter(b => b.date === date && b.status !== 'cancelled');
   if (dayBookings.length >= (settings.maxPerDay || 99)) return [];
@@ -473,7 +485,7 @@ async function handleAPI(req, res, pathname, query) {
       services: settings.services.filter(s => s.active !== false)
         .map(({ id, name, desc, price, duration }) => ({ id, name, desc, price, duration })),
       addons: (settings.addons || []).filter(a => a.active !== false)
-        .map(({ id, name, price, duration, priceInPackage }) => ({ id, name, price, duration, priceInPackage: priceInPackage || {} })),
+        .map(({ id, name, price, duration, priceInPackage, includedIn }) => ({ id, name, price, duration, priceInPackage: priceInPackage || {}, includedIn: includedIn || [] })),
       company: settings.company,
       workDays: settings.workDays,
     });
@@ -771,6 +783,7 @@ async function handleAPI(req, res, pathname, query) {
               }
               return out;
             })(),
+            includedIn: (settings.addons || []).find(x => x.id === a.id)?.includedIn || [],
           }));
         }
 

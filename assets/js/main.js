@@ -1,638 +1,451 @@
 /* =========================================================
-   DIAMENT | Mobile Detailing — logika strony + rezerwacja
+   DIAMENT, strona pokazowa: okładka, suwak przed i po, rezerwacja
    ========================================================= */
 (() => {
   'use strict';
 
-  const $  = (sel, ctx = document) => ctx.querySelector(sel);
-  const $$ = (sel, ctx = document) => [...ctx.querySelectorAll(sel)];
-  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $ = (s, w = document) => w.querySelector(s);
+  const $$ = (s, w = document) => [...w.querySelectorAll(s)];
+  const cicho = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const miedzy = (v, a, b) => Math.min(b, Math.max(a, v));
+  const html = document.documentElement;
 
-  /* ---------------------------------------------------------
-     Rok w stopce
-  --------------------------------------------------------- */
-  const yearEl = $('#year');
-  if (yearEl) yearEl.textContent = new Date().getFullYear();
+  /* ---------- okładka: najpierw oba zdjęcia, potem mycie ---------- */
+  const okl = $('#gora');
+  const zdjecia = Promise.all($$('.z img', okl).map(i => i.decode().catch(() => {})));
+  Promise.race([zdjecia, new Promise(r => setTimeout(r, 5000))])
+    .then(() => requestAnimationFrame(() => okl.classList.add('go')));
 
-  /* ---------------------------------------------------------
-     Header — tło po przewinięciu + pasek akcji
-  --------------------------------------------------------- */
-  const header = $('#siteHeader');
-  const actionBar = $('#actionBar');
-  const progress = $('#scrollProgress');
-
-  // podświetlanie aktywnej pozycji menu
-  const sections = $$('main > section[id]');
-  const navLinks = new Map();
-  $$('.nav-desktop a[href^="#"]').forEach(a => navLinks.set(a.getAttribute('href').slice(1), a));
-
-  const headerH = () => parseInt(getComputedStyle(document.documentElement).getPropertyValue('--header-h')) || 64;
-
-  const onScroll = () => {
-    const y = window.scrollY;
-    header?.classList.toggle('is-stuck', y > 24);
-
-    // pasek akcji pokazuje się po zjechaniu z hero
-    if (actionBar) actionBar.classList.toggle('is-visible', y > window.innerHeight * 0.55);
-
-    // pasek postępu czytania
-    if (progress) {
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      progress.style.setProperty('--progress', max > 0 ? Math.min(1, y / max) : 0);
-    }
-
-    // która sekcja jest teraz na ekranie
-    if (navLinks.size) {
-      const punkt = y + headerH() + 48;
-      let aktywna = null;
-      for (const sec of sections) {
-        if (sec.offsetTop <= punkt) aktywna = sec.id;
-      }
-      navLinks.forEach((a, id) => a.classList.toggle('is-current', id === aktywna));
-    }
+  /* ---------- pasek na górze i lekki ruch zdjęcia ---------- */
+  const nav = $('#nav'), foto = $('#foto');
+  const przewijanie = () => {
+    const y = scrollY;
+    nav.classList.toggle('on', y > 24);
+    if (!cicho && y < innerHeight * 1.2) foto.style.transform = `translate(-50%, ${(y * .16).toFixed(1)}px)`;
   };
-  addEventListener('scroll', onScroll, { passive: true });
-  addEventListener('resize', onScroll, { passive: true });
-  onScroll();
+  addEventListener('scroll', przewijanie, { passive: true });
+  przewijanie();
 
-  /* ---------------------------------------------------------
-     Menu mobilne
-  --------------------------------------------------------- */
-  const burger = $('#burger');
-  const menu = $('#mobileMenu');
+  /* ---------- menu na telefonie ---------- */
+  const ham = $('#ham');
+  const menu = (otworz) => {
+    html.classList.toggle('otw', otworz);
+    ham.setAttribute('aria-expanded', String(otworz));
+    ham.setAttribute('aria-label', otworz ? 'Zamknij menu' : 'Otwórz menu');
+  };
+  ham.addEventListener('click', () => menu(!html.classList.contains('otw')));
+  $$('#menu a').forEach(a => a.addEventListener('click', () => menu(false)));
+  addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && html.classList.contains('otw')) { menu(false); ham.focus(); }
+  });
+  matchMedia('(min-width: 761px)').addEventListener('change', (e) => { if (e.matches) menu(false); });
 
-  function setMenu(open) {
-    if (!menu || !burger) return;
-    burger.setAttribute('aria-expanded', String(open));
-    burger.setAttribute('aria-label', open ? 'Zamknij menu' : 'Otwórz menu');
-    if (open) {
-      menu.hidden = false;
-      void menu.offsetHeight;               // wymuszenie reflow — start animacji bez czekania na klatkę
-      menu.classList.add('is-open');
-      document.body.classList.add('menu-open');
-      document.body.style.overflow = 'hidden';
-    } else {
-      menu.classList.remove('is-open');
-      document.body.classList.remove('menu-open');
-      document.body.style.overflow = '';
-      setTimeout(() => { if (!menu.classList.contains('is-open')) menu.hidden = true; }, reduceMotion ? 0 : 280);
-    }
-  }
+  /* ---------- suwak przed i po ---------- */
+  const pp = $('#pp'), zakres = $('input', pp);
+  let ruszony = false;
+  const ustaw = (v) => {
+    v = miedzy(v, 0, 100);
+    pp.style.setProperty('--x', v.toFixed(2) + '%');
+    pp.style.setProperty('--a', miedzy((v - 12) / 8, 0, 1).toFixed(2));     // napis znika, gdy linia na niego najeżdża
+    pp.style.setProperty('--b', miedzy((90 - v) / 8, 0, 1).toFixed(2));
+    zakres.value = v;
+  };
+  zakres.addEventListener('input', () => { ruszony = true; ustaw(Number(zakres.value)); });
 
-  burger?.addEventListener('click', () => setMenu(burger.getAttribute('aria-expanded') !== 'true'));
-  menu?.addEventListener('click', (e) => { if (e.target.closest('a')) setMenu(false); });
-  addEventListener('keydown', (e) => { if (e.key === 'Escape' && burger?.getAttribute('aria-expanded') === 'true') setMenu(false); });
+  // Myszką od razu, palcem dopiero po ruchu w bok, żeby nie przeszkadzać w przewijaniu strony.
+  let start = null, ciagnie = false;
+  const pod = (e) => { const r = pp.getBoundingClientRect(); ruszony = true; ustaw((e.clientX - r.left) / r.width * 100); };
+  const zlap = (e) => { ciagnie = true; pp.setPointerCapture(e.pointerId); pp.classList.add('ciagnie'); };
+  const pusc = () => { start = null; ciagnie = false; pp.classList.remove('ciagnie'); };
+  pp.addEventListener('pointerdown', (e) => {
+    if (e.button) return;
+    start = e.clientX;
+    if (e.pointerType === 'mouse') { zlap(e); pod(e); }
+  });
+  pp.addEventListener('pointermove', (e) => {
+    if (start === null) return;
+    if (!ciagnie) { if (Math.abs(e.clientX - start) < 8) return; zlap(e); }
+    pod(e);
+  });
+  pp.addEventListener('pointerup', (e) => { if (start !== null && !ciagnie) pod(e); pusc(); });     // samo stuknięcie też przesuwa
+  pp.addEventListener('pointercancel', pusc);
+  pp.addEventListener('lostpointercapture', (e) => { if (e.target === pp) pusc(); });
 
-  /* ---------------------------------------------------------
-     Animacje wejścia sekcji
-  --------------------------------------------------------- */
-  const revealables = $$('.reveal');
-  if (reduceMotion || !('IntersectionObserver' in window)) {
-    revealables.forEach(el => el.classList.add('is-in'));
+  const cel = innerWidth <= 760 ? 50 : 36;
+  ustaw(cicho ? cel : 88);
+  const pokazSuwak = () => {
+    if (cicho) return;
+    const t0 = performance.now();
+    const krok = (n) => {
+      if (ruszony) return;
+      const t = miedzy((n - t0 - 350) / 1900, 0, 1);
+      ustaw(88 + (cel - 88) * (1 - Math.pow(1 - t, 3.2)));
+      if (t < 1) requestAnimationFrame(krok);
+    };
+    requestAnimationFrame(krok);
+  };
+
+  /* ---------- sekcje pojawiają się przy przewijaniu ---------- */
+  if ('IntersectionObserver' in window) {
+    const oko = new IntersectionObserver((wpisy) => wpisy.forEach(w => {
+      if (!w.isIntersecting) return;
+      w.target.classList.add('v');
+      oko.unobserve(w.target);
+      if (w.target === pp) pokazSuwak();
+    }), { threshold: .12 });
+    $$('.r').forEach(e => oko.observe(e));
   } else {
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('is-in');
-          io.unobserve(entry.target);
-        }
-      });
-    }, { rootMargin: '0px 0px -12% 0px', threshold: 0.08 });
-    revealables.forEach(el => io.observe(el));
-  }
-
-  /* ---------------------------------------------------------
-     Suwak PRZED / PO
-  --------------------------------------------------------- */
-  const ba = $('#ba');
-  if (ba) {
-    const range = $('#baRange');
-    const wrap = $('#baBeforeWrap');
-    const handle = $('#baHandle');
-
-    // 2–98% zamiast 0–100%: gałka nigdy nie wystaje poza kadr i nie jest ucinana przy krawędzi
-    const clamp = (v) => Math.min(98, Math.max(2, v));
-    const apply = (v) => {
-      v = clamp(Number(v));
-      range.value = v;
-      wrap.style.clipPath = `inset(0 ${100 - v}% 0 0)`;
-      handle.style.left = v + '%';
-    };
-    const pctFrom = (clientX) => {
-      const r = ba.getBoundingClientRect();
-      return ((clientX - r.left) / r.width) * 100;
-    };
-
-    range.addEventListener('input', () => apply(range.value));
-    apply(range.value);
-
-    // Przeciąganie: palcem dopiero po progu ruchu, żeby tapnięcie lub pionowe
-    // przewijanie strony nie przerzucało suwaka na krawędź.
-    const DRAG_PROG = 8;
-    let startX = null, dragging = false;
-
-    ba.addEventListener('pointerdown', (e) => {
-      startX = e.clientX;
-      if (e.pointerType === 'mouse') {          // myszką klik od razu ustawia pozycję
-        dragging = true;
-        ba.setPointerCapture(e.pointerId);
-        ba.classList.add('is-dragging');
-        apply(pctFrom(e.clientX));
-      }
-    });
-
-    ba.addEventListener('pointermove', (e) => {
-      if (startX === null) return;
-      if (!dragging) {
-        if (Math.abs(e.clientX - startX) < DRAG_PROG) return;
-        dragging = true;
-        ba.setPointerCapture(e.pointerId);
-        ba.classList.add('is-dragging');
-      }
-      apply(pctFrom(e.clientX));
-    });
-
-    const endDrag = () => { startX = null; dragging = false; ba.classList.remove('is-dragging'); };
-    ba.addEventListener('pointerup', endDrag);
-    ba.addEventListener('pointercancel', endDrag);
-    ba.addEventListener('lostpointercapture', endDrag);
+    $$('.r').forEach(e => e.classList.add('v'));
+    ustaw(cel);
   }
 
   /* =========================================================
-     REZERWACJA ONLINE
+     REZERWACJA
+     Trzy widoki w jednej karcie: termin, dane, gotowe.
      ========================================================= */
-  const booking = $('#booking');
-  if (!booking) return;
-
-  const els = {
-    steps:    $('#bkSteps'),
-    services: $('#bkServices'),
-    addons:   $('#bkAddons'),
-    days:     $('#bkDays'),
-    slots:    $('#bkSlots'),
-    foot:     $('#bkFoot'),
-    summary:  $('#bkSummary'),
-    error:    $('#bkError'),
-    back:     $('#bkBack'),
-    next:     $('#bkNext'),
-    form:     $('#bkForm'),
-    receipt:  $('#bkReceipt'),
+  const karta = $('#karta');
+  const widoki = { termin: $('#w-termin'), dane: $('#w-dane'), gotowe: $('#w-gotowe'), awaria: $('#w-awaria') };
+  const el = {
+    uslugi: $('#uslugi-lista'), dodatki: $('#dodatki'), dodatkiLista: $('#dodatki-lista'),
+    miesiac: $('#miesiac'), wczesniej: $('#wczesniej'), pozniej: $('#pozniej'), dni: $('#dni'),
+    godziny: $('#godziny'), wiecej: $('#wiecej'), zleTermin: $('#zle-termin'),
+    zleDane: $('#zle-dane'), wyslij: $('#wyslij'), paragon: $('#paragon'),
   };
+  const s = { uslugi: [], dodatki: [], usluga: null, wybrane: new Set(), dzien: null, godzina: null, wolne: [], wszystkie: false, wysyla: false };
+  let numer = 0;                                       // odpowiedź na starsze pytanie jest pomijana
 
-  // kroki: 1 usługa → 2 dodatki → 3 termin → 4 dane (5 = potwierdzenie)
-  const KROK_DANE = 4;
-  const state = {
-    step: 1, services: [], addons: [], service: null,
-    chosenAddons: [], date: null, time: null, days: [], sending: false,
+  /* ---------- słowa i liczby ---------- */
+  const DNI = { mon: 'pon.', tue: 'wt.', wed: 'śr.', thu: 'czw.', fri: 'pt.', sat: 'sob.', sun: 'niedz.' };
+  const nazwa = (u) => u.name.replace(/^Pakiet\s+/i, '');
+  const lam = (t) => t.replace(/ ([aiouwz]) /gi, ' $1\u00a0');            // „i” nie zostaje na końcu wiersza
+  const zl = (n) => Number(n) > 0 ? `${new Intl.NumberFormat('pl-PL').format(n)}\u00a0zł` : 'wycena';
+  const data = (iso) => { const [r, m, d] = iso.split('-').map(Number); return new Date(r, m - 1, d); };
+  const godz = (t) => t.replace(/^0/, '');
+  const poPolsku = (iso, jak) => data(iso).toLocaleDateString('pl-PL', jak);
+  const dlugo = (iso) => poPolsku(iso, { weekday: 'long', day: 'numeric', month: 'long' });
+  const czas = (min) => { const h = Math.floor(min / 60), m = min % 60; return [h && `${h}\u00a0h`, m && `${m}\u00a0min`].filter(Boolean).join(' '); };
+  const okolo = (min) => {
+    if (min === 60) return 'Około\u00a0godziny.';
+    const h = min / 60;
+    return Number.isInteger(h) ? `Około\u00a0${h}\u00a0godzin.` : `Około\u00a0${String(Math.round(h * 10) / 10).replace('.', ',')}\u00a0godziny.`;
   };
+  const cenaDodatku = (d) => Number(d.priceInPackage?.[s.usluga?.id] ?? d.price) || 0;
+  const dobrane = () => s.dodatki.filter(d => s.wybrane.has(d.id));
+  // „wycena” zostaje wyceną, nawet gdy dodatki mają swoją cenę
+  const suma = () => Number(s.usluga.price) > 0 ? dobrane().reduce((a, d) => a + cenaDodatku(d), Number(s.usluga.price)) : 0;
+  const zapytanie = () => `service=${encodeURIComponent(s.usluga.id)}&addons=${encodeURIComponent([...s.wybrane].join(','))}`;
 
-  /** Cena dodatku bywa inna w zestawie z konkretnym pakietem (np. skóra do Diamentu). */
-  const cenaDodatku = (a) => {
-    const w = state.service && a.priceInPackage ? a.priceInPackage[state.service.id] : undefined;
-    return w !== undefined ? Number(w) : Number(a.price) || 0;
-  };
-  const wybraneDodatki = () => state.addons.filter(a => state.chosenAddons.includes(a.id));
-  const sumaCeny = () => (state.service ? Number(state.service.price) || 0 : 0)
-    + wybraneDodatki().reduce((s, a) => s + cenaDodatku(a), 0);
-  const sumaCzasu = () => (state.service ? Number(state.service.duration) || 0 : 0)
-    + wybraneDodatki().reduce((s, a) => s + (Number(a.duration) || 0), 0);
-  const paramDodatkow = () => state.chosenAddons.join(',');
-
-  // cena 0 w ustawieniach = wycena indywidualna
-  const fmtPrice = (n) => Number(n) > 0
-    ? new Intl.NumberFormat('pl-PL').format(n) + ' zł'
-    : 'wycena indywidualna';
-  const fmtDuration = (min) => {
-    const h = Math.floor(min / 60), m = min % 60;
-    return h ? (m ? `${h} h ${m} min` : `${h} h`) : `${m} min`;
-  };
-  const fmtDateLong = (iso) => {
-    const [y, m, d] = iso.split('-').map(Number);
-    return new Date(y, m - 1, d).toLocaleDateString('pl-PL', { weekday: 'long', day: 'numeric', month: 'long' });
-  };
-
-  async function api(path, options) {
-    const res = await fetch(path, { headers: { 'Content-Type': 'application/json' }, ...options });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw Object.assign(new Error(data.error || 'Błąd połączenia.'), { status: res.status });
-    return data;
+  async function api(adres, opcje) {
+    let o;
+    try { o = await fetch(adres, { headers: { 'Content-Type': 'application/json' }, ...opcje }); } catch { throw new Error('Brak połączenia z internetem.'); }
+    const w = await o.json().catch(() => ({}));
+    if (!o.ok) throw Object.assign(new Error(w.error || 'Nie udało się zapisać terminu.'), { status: o.status });
+    return w;
   }
 
-  const showError = (msg) => {
-    els.error.textContent = msg || '';
-    els.error.classList.toggle('is-visible', !!msg);
-  };
-
-  function goOffline() {
-    booking.dataset.state = 'offline';
-    $$('.bk-panel', booking).forEach(p => { p.hidden = p.dataset.panel !== '0'; });
-    els.steps.hidden = true;
-    els.foot.hidden = true;
-  }
-
-  /* ---------- renderowanie ---------- */
-
-  function renderSteps() {
-    $$('li', els.steps).forEach((li, i) => {
-      const n = i + 1;
-      li.classList.toggle('is-active', n === state.step);
-      li.classList.toggle('is-done', n < state.step);
+  /* ---------- widoki ---------- */
+  function pokaz(ktory, { przewin = true } = {}) {
+    const kolejnosc = Object.keys(widoki), nr = kolejnosc.indexOf(ktory), bylo = karta.offsetHeight;
+    kolejnosc.forEach((k, i) => {
+      widoki[k].classList.toggle('jest', k === ktory);
+      widoki[k].classList.toggle('byl', i < nr);
     });
+    const jest = karta.offsetHeight;
+    if (!cicho && bylo !== jest) karta.animate([{ height: `${bylo}px` }, { height: `${jest}px` }], { duration: 450, easing: 'cubic-bezier(.2,.7,.2,1)' });
+    if (!przewin) return;
+    $('h2', widoki[ktory]).focus({ preventScroll: true });
+    const r = karta.getBoundingClientRect(), gora = nav.offsetHeight + 16;
+    if (r.top < gora || r.top > innerHeight * .5) scrollTo({ top: scrollY + r.top - gora, behavior: cicho ? 'auto' : 'smooth' });
   }
 
-  function renderServices() {
-    els.services.innerHTML = '';
-    state.services.forEach(svc => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'bk-service';
-      btn.dataset.id = svc.id;
-      btn.setAttribute('aria-pressed', 'false');
-
-      const body = document.createElement('span');
-      body.className = 'bk-service-body';
-      const name = document.createElement('span');
-      name.className = 'bk-service-name';
-      name.textContent = svc.name;
-      const desc = document.createElement('span');
-      desc.className = 'bk-service-desc';
-      desc.textContent = svc.desc || '';
-      body.append(name, desc);
-
-      const meta = document.createElement('span');
-      meta.className = 'bk-service-meta';
-      const price = document.createElement('span');
-      price.className = 'bk-service-price' + (Number(svc.price) > 0 ? '' : ' is-custom');
-      price.textContent = Number(svc.price) > 0 ? fmtPrice(svc.price) : 'wycena indyw.';
-      const time = document.createElement('span');
-      time.className = 'bk-service-time';
-      time.textContent = fmtDuration(svc.duration);
-      meta.append(price, time);
-
-      btn.append(body, meta);
-      btn.addEventListener('click', () => selectService(svc.id));
-      els.services.append(btn);
-    });
-  }
-
-  function renderDays() {
-    els.days.innerHTML = '';
-    if (!state.days.length) {
-      els.days.innerHTML = '<p class="bk-empty">Brak wolnych terminów w najbliższym czasie — zadzwoń, znajdziemy coś poza grafikiem.</p>';
-      return;
+  /* ---------- kafelki: zwykłe pola wyboru, więc działają też z klawiatury ---------- */
+  function kafel({ typ = 'radio', grupa, wartosc, glowny, maly, malyPierwszy, opis, zaznaczony, nr }) {
+    const l = document.createElement('label');
+    l.className = 'k';
+    const i = document.createElement('input');
+    i.type = typ; i.name = grupa; i.value = wartosc; i.checked = !!zaznaczony;
+    if (opis) i.setAttribute('aria-label', opis);
+    const o = document.createElement('span');
+    o.append(lam(glowny));
+    if (maly) {
+      const m = document.createElement('small');
+      m.textContent = maly;
+      if (malyPierwszy) o.prepend(m); else o.append(m);
     }
-    state.days.forEach(day => {
-      const [y, m, d] = day.date.split('-').map(Number);
-      const dt = new Date(y, m - 1, d);
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'bk-day';
-      btn.dataset.date = day.date;
-      btn.disabled = day.free === 0;
-      btn.setAttribute('aria-label',
-        `${dt.toLocaleDateString('pl-PL', { weekday: 'long', day: 'numeric', month: 'long' })} — ${day.free ? day.free + ' wolnych godzin' : 'brak miejsc'}`);
+    if (nr !== undefined && !cicho) { l.classList.add('wej'); l.style.setProperty('--i', nr); }
+    l.append(i, o);
+    return l;
+  }
+  const puste = (ile) => Array.from({ length: ile }, () => { const p = document.createElement('div'); p.className = 'pusty'; return p; });
+  const brak = (tekst) => { const p = document.createElement('p'); p.className = 'brak'; p.textContent = tekst; return p; };
 
-      const dow = document.createElement('span');
-      dow.className = 'bk-day-dow';
-      dow.textContent = dt.toLocaleDateString('pl-PL', { weekday: 'short' }).replace('.', '');
-      const num = document.createElement('span');
-      num.className = 'bk-day-num';
-      num.textContent = d;
-      const mon = document.createElement('span');
-      mon.className = 'bk-day-mon';
-      mon.textContent = dt.toLocaleDateString('pl-PL', { month: 'short' }).replace('.', '');
-      const dot = document.createElement('span');
-      dot.className = 'bk-day-dot';
-
-      btn.append(dow, num, mon, dot);
-      btn.addEventListener('click', () => selectDate(day.date, btn));
-      els.days.append(btn);
-    });
+  /* ---------- usługa i dodatki ---------- */
+  function rysujUslugi() {
+    el.uslugi.replaceChildren(...s.uslugi.map(u => kafel({
+      grupa: 'usluga', wartosc: u.id, glowny: nazwa(u), maly: zl(u.price), zaznaczony: u === s.usluga,
+    })));
   }
 
-  function renderSlots(slots) {
-    els.slots.innerHTML = '';
-    if (!slots.length) {
-      els.slots.innerHTML = '<p class="bk-empty">W tym dniu nie ma już wolnych godzin. Wybierz inny dzień.</p>';
-      return;
+  function rysujDodatki() {
+    // to, co pakiet już zawiera, nie jest dodatkiem
+    const lista = s.dodatki.filter(d => !d.includedIn?.includes(s.usluga.id));
+    s.wybrane.forEach(id => { if (!lista.some(d => d.id === id)) s.wybrane.delete(id); });
+    el.dodatki.hidden = !lista.length;
+    el.dodatkiLista.replaceChildren(...lista.map(d => kafel({
+      typ: 'checkbox', grupa: 'dodatek', wartosc: d.id, glowny: d.name, maly: '+ ' + zl(cenaDodatku(d)), zaznaczony: s.wybrane.has(d.id),
+    })));
+  }
+
+  function wybierzUsluge(id) {
+    const u = s.uslugi.find(x => x.id === id);
+    if (!u) return;
+    if (u !== s.usluga) {
+      s.usluga = u;
+      s.godzina = null;
+      s.wszystkie = false;
+      el.godziny.style.removeProperty('--rz');
+      rysujDodatki();
+      wczytajDni();
     }
-    slots.forEach(t => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'bk-slot';
-      btn.textContent = t;
-      btn.setAttribute('aria-pressed', 'false');
-      btn.addEventListener('click', () => {
-        state.time = t;
-        $$('.bk-slot', els.slots).forEach(b => {
-          b.classList.toggle('is-selected', b === btn);
-          b.setAttribute('aria-pressed', String(b === btn));
-        });
-        updateFoot();
-      });
-      els.slots.append(btn);
-    });
+    const pole = $(`input[value="${CSS.escape(id)}"]`, el.uslugi);
+    if (pole) pole.checked = true;
+    if (widoki.dane.classList.contains('jest') || widoki.gotowe.classList.contains('jest')) pokaz('termin', { przewin: false });
   }
 
-  function renderAddons() {
-    els.addons.innerHTML = '';
-    if (!state.addons.length) {
-      els.addons.innerHTML = '<p class="bk-empty">Brak dodatków do wyboru — przejdź dalej.</p>';
-      return;
-    }
-    state.addons.forEach(a => {
-      const wybrany = state.chosenAddons.includes(a.id);
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'bk-addon' + (wybrany ? ' is-selected' : '');
-      btn.dataset.id = a.id;
-      btn.setAttribute('aria-pressed', String(wybrany));
-
-      const box = document.createElement('span');
-      box.className = 'bk-addon-box';
-      box.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.6 16.2 5.4 12l-1.4 1.4 5.6 5.6L20.4 8.2 19 6.8z"/></svg>';
-
-      const body = document.createElement('span');
-      body.className = 'bk-addon-body';
-      const name = document.createElement('span');
-      name.className = 'bk-addon-name';
-      name.textContent = a.name;
-      body.append(name);
-
-      const taniej = state.service && a.priceInPackage && a.priceInPackage[state.service.id] !== undefined;
-      if (taniej) {
-        const info = document.createElement('span');
-        info.className = 'bk-addon-note';
-        info.textContent = `taniej w pakiecie ${state.service.name.replace('Pakiet ', '')}`;
-        body.append(info);
-      }
-
-      const meta = document.createElement('span');
-      meta.className = 'bk-addon-meta';
-      const price = document.createElement('span');
-      price.className = 'bk-addon-price';
-      price.textContent = '+ ' + fmtPrice(cenaDodatku(a));
-      meta.append(price);
-      if (a.duration) {
-        const t = document.createElement('span');
-        t.className = 'bk-addon-time';
-        t.textContent = '+' + a.duration + ' min';
-        meta.append(t);
-      }
-
-      btn.append(box, body, meta);
-      btn.addEventListener('click', () => {
-        const i = state.chosenAddons.indexOf(a.id);
-        if (i === -1) state.chosenAddons.push(a.id); else state.chosenAddons.splice(i, 1);
-        state.date = null;
-        state.time = null;
-        renderAddons();
-        updateFoot();
-      });
-      els.addons.append(btn);
-    });
-  }
-
-  function renderSummary() {
-    els.summary.innerHTML = '';
-    const bits = [];
-    if (state.service) bits.push(`<b>${state.service.name}</b>`);
-    const dod = wybraneDodatki();
-    if (dod.length) bits.push(dod.map(a => a.name).join(' + '));
-    if (state.service) bits.push(`<b>${fmtPrice(sumaCeny())}</b>`);
-    if (sumaCzasu()) bits.push(fmtDuration(sumaCzasu()));
-    if (state.date) bits.push(fmtDateLong(state.date));
-    if (state.time) bits.push(`<b>${state.time}</b>`);
-    els.summary.innerHTML = bits.join('<span class="sep">◆</span>');
-  }
-
-  function updateFoot() {
-    renderSummary();
-    els.back.hidden = state.step === 1;
-    let ready = false;
-    if (state.step === 1) ready = !!state.service;
-    if (state.step === 2) ready = true;                       // dodatki są opcjonalne
-    if (state.step === 3) ready = !!(state.date && state.time);
-    if (state.step === KROK_DANE) ready = true;
-    els.next.disabled = !ready || state.sending;
-    els.next.textContent = state.sending
-      ? 'Wysyłanie…'
-      : (state.step === KROK_DANE ? 'Rezerwuję termin'
-        : (state.step === 2 && !state.chosenAddons.length ? 'Pomiń — dalej' : 'Dalej'));
-  }
-
-  function showStep(n) {
-    state.step = n;
-    $$('.bk-panel', booking).forEach(p => { p.hidden = p.dataset.panel !== String(n); });
-    renderSteps();
-    updateFoot();
-    showError('');
-  }
-
-  /* ---------- akcje ---------- */
-
-  function selectService(id) {
-    state.service = state.services.find(s => s.id === id) || null;
-    state.date = null;
-    state.time = null;
-    $$('.bk-service', els.services).forEach(b => {
-      const on = b.dataset.id === id;
-      b.classList.toggle('is-selected', on);
-      b.setAttribute('aria-pressed', String(on));
-    });
-    renderAddons();          // ceny dodatków zależą od wybranego pakietu
-    updateFoot();
-  }
-
-  async function loadDays() {
-    els.days.innerHTML = '<p class="bk-loading">Sprawdzam wolne terminy…</p>';
-    els.slots.innerHTML = '';
-    try {
-      const { days } = await api(`/api/days?service=${encodeURIComponent(state.service.id)}&addons=${encodeURIComponent(paramDodatkow())}`);
-      state.days = days;
-      renderDays();
-      const first = days.find(d => d.free > 0);
-      if (first) {
-        const btn = $(`.bk-day[data-date="${first.date}"]`, els.days);
-        selectDate(first.date, btn);
-      }
-    } catch {
-      els.days.innerHTML = '<p class="bk-empty">Nie udało się pobrać terminów. Zadzwoń: 601 666 113.</p>';
-    }
-  }
-
-  async function selectDate(date, btn) {
-    state.date = date;
-    state.time = null;
-    $$('.bk-day', els.days).forEach(b => b.classList.toggle('is-selected', b === btn));
-    btn?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: reduceMotion ? 'auto' : 'smooth' });
-    els.slots.innerHTML = '<p class="bk-loading">Wczytywanie godzin…</p>';
-    updateFoot();
-    try {
-      const { slots } = await api(`/api/availability?service=${encodeURIComponent(state.service.id)}&addons=${encodeURIComponent(paramDodatkow())}&date=${date}`);
-      renderSlots(slots);
-    } catch {
-      els.slots.innerHTML = '<p class="bk-empty">Nie udało się pobrać godzin. Spróbuj ponownie.</p>';
-    }
-  }
-
-  function validateForm() {
-    let firstBad = null;
-    [['bk-name', v => v.trim().length >= 2, 'Podaj imię i nazwisko.'],
-     ['bk-phone', v => v.replace(/\D/g, '').length >= 9, 'Podaj poprawny numer telefonu.']]
-      .forEach(([id, test, msg]) => {
-        const input = $('#' + id);
-        const field = input.closest('.field');
-        const errEl = $(`[data-error-for="${id}"]`);
-        const ok = test(input.value);
-        field.classList.toggle('has-error', !ok);
-        if (errEl) errEl.textContent = ok ? '' : msg;
-        if (!ok && !firstBad) firstBad = input;
-      });
-    if (firstBad) {
-      firstBad.focus();
-      firstBad.scrollIntoView({ block: 'center', behavior: reduceMotion ? 'auto' : 'smooth' });
-    }
-    return !firstBad;
-  }
-
-  async function submitBooking() {
-    if (!validateForm()) return;
-    state.sending = true;
-    updateFoot();
-    showError('');
-
-    const payload = {
-      service: state.service.id,
-      addons: state.chosenAddons,
-      date: state.date,
-      time: state.time,
-      name:    $('#bk-name').value,
-      phone:   $('#bk-phone').value,
-      car:     $('#bk-car').value,
-      address: $('#bk-address').value,
-      email:   $('#bk-email').value,
-      notes:   $('#bk-notes').value,
-    };
-
-    try {
-      const { booking: result } = await api('/api/bookings', { method: 'POST', body: JSON.stringify(payload) });
-      showSuccess(result);
-    } catch (err) {
-      state.sending = false;
-      if (err.status === 409) {
-        showError('Ten termin właśnie ktoś zajął. Wybierz proszę inną godzinę.');
-        showStep(3);
-        loadDays();
-        return;
-      }
-      showError(err.message || 'Nie udało się wysłać rezerwacji. Zadzwoń: 601 666 113.');
-      updateFoot();
-    }
-  }
-
-  function showSuccess(result) {
-    const rows = [
-      ['Kod', result.code, 'code'],
-      ['Usługa', result.serviceName],
-    ];
-    if (result.addons && result.addons.length) {
-      rows.push(['Dodatki', result.addons.map(a => a.name).join(', ')]);
-    }
-    rows.push(
-      ['Termin', `${fmtDateLong(result.date)}, ${result.time}`],
-      ['Czas', fmtDuration(result.duration)],
-      ['Cena', fmtPrice(result.price)],
-    );
-    els.receipt.innerHTML = '';
-    rows.forEach(([label, value, cls]) => {
-      const dt = document.createElement('dt'); dt.textContent = label;
-      const dd = document.createElement('dd'); dd.textContent = value;
-      if (cls) dd.classList.add(cls);
-      els.receipt.append(dt, dd);
-    });
-    $$('.bk-panel', booking).forEach(p => { p.hidden = p.dataset.panel !== '5'; });
-    els.steps.hidden = true;
-    els.foot.hidden = true;
-    booking.scrollIntoView({ block: 'center', behavior: reduceMotion ? 'auto' : 'smooth' });
-  }
-
-  /* ---------- nawigacja krokami ---------- */
-
-  els.next.addEventListener('click', () => {
-    if (state.step === 1 && state.service) { showStep(2); renderAddons(); return; }
-    if (state.step === 2) { showStep(3); loadDays(); return; }
-    if (state.step === 3 && state.date && state.time) { showStep(KROK_DANE); return; }
-    if (state.step === KROK_DANE) submitBooking();
+  el.uslugi.addEventListener('change', (e) => wybierzUsluge(e.target.value));
+  el.dodatkiLista.addEventListener('change', (e) => {
+    if (e.target.checked) s.wybrane.add(e.target.value); else s.wybrane.delete(e.target.value);
+    wczytajDni();                                      // dodatek wydłuża wizytę, więc wolne godziny mogą się zmienić
+  });
+  // wiersz cennika wybiera usługę, a odnośnik sam przewija do karty
+  $('#cennik').addEventListener('click', (e) => {
+    const a = e.target.closest('[data-usluga]');
+    if (a) gotowe.then(() => wybierzUsluge(a.dataset.usluga));
   });
 
-  els.back.addEventListener('click', () => {
-    if (state.step > 1) showStep(state.step - 1);
-    booking.scrollIntoView({ block: 'start', behavior: reduceMotion ? 'auto' : 'smooth' });
+  /* ---------- dni ---------- */
+  async function wczytajDni() {
+    const nr = ++numer;
+    const pierwszyRaz = !el.dni.querySelector('.k');
+    if (pierwszyRaz) { el.dni.replaceChildren(...puste(5)); el.godziny.replaceChildren(...puste(9)); }
+    el.dni.classList.add('czeka'); el.godziny.classList.add('czeka');
+    let dni;
+    try { ({ days: dni } = await api(`/api/days?${zapytanie()}`)); } catch { if (nr === numer) pokaz('awaria', { przewin: false }); return; }
+    if (nr !== numer) return;
+
+    const wolne = dni.filter(d => d.free > 0).map(d => d.date);
+    el.dni.classList.remove('czeka');
+    if (!wolne.length) {
+      s.dzien = s.godzina = null;
+      el.dni.replaceChildren(brak('Brak wolnych terminów. Zadzwoń, coś znajdziemy.'));
+      el.godziny.replaceChildren();
+      el.godziny.classList.remove('czeka');
+      el.wiecej.hidden = true;
+      return miesiac();
+    }
+    if (!wolne.includes(s.dzien)) s.dzien = wolne[0];
+    el.dni.replaceChildren(...wolne.map((d, i) => {
+      const k = kafel({
+        grupa: 'dzien', wartosc: d, glowny: String(data(d).getDate()), maly: poPolsku(d, { weekday: 'short' }).replace('.', ''),
+        malyPierwszy: true, opis: dlugo(d), zaznaczony: d === s.dzien, nr: pierwszyRaz && i < 5 ? i : undefined,
+      });
+      k.dataset.d = d;
+      return k;
+    }));
+    const wybrany = $(`[data-d="${s.dzien}"]`, el.dni);
+    el.dni.scrollLeft = wybrany.offsetLeft - el.dni.offsetLeft - 5;
+    miesiac();
+    wczytajGodziny(nr);
+  }
+
+  function miesiac() {
+    const k = $$('.k', el.dni);
+    if (!k.length) { el.miesiac.textContent = ''; el.wczesniej.disabled = el.pozniej.disabled = true; return; }
+    const szer = k.length > 1 ? k[1].offsetLeft - k[0].offsetLeft : 1;
+    const a = miedzy(Math.round(el.dni.scrollLeft / szer), 0, k.length - 1), b = Math.min(a + 4, k.length - 1);
+    const od = poPolsku(k[a].dataset.d, { month: 'long' }), doo = poPolsku(k[b].dataset.d, { month: 'long' });
+    const tekst = od === doo ? od : `${od} – ${doo}`;
+    el.miesiac.textContent = tekst[0].toUpperCase() + tekst.slice(1);
+    el.wczesniej.disabled = a === 0;
+    el.pozniej.disabled = b === k.length - 1;
+  }
+
+  let klatka = 0;
+  el.dni.addEventListener('scroll', () => { klatka ||= requestAnimationFrame(() => { klatka = 0; miesiac(); }); }, { passive: true });
+  const strona = (w) => el.dni.scrollBy({ left: w * (el.dni.clientWidth - 10), behavior: cicho ? 'auto' : 'smooth' });
+  el.wczesniej.addEventListener('click', () => strona(-1));
+  el.pozniej.addEventListener('click', () => strona(1));
+  el.dni.addEventListener('change', (e) => {
+    s.dzien = e.target.value;
+    el.zleTermin.textContent = '';
+    wczytajGodziny(++numer);
   });
 
-  els.form?.addEventListener('submit', (e) => { e.preventDefault(); submitBooking(); });
+  /* ---------- godziny ---------- */
+  async function wczytajGodziny(nr) {
+    el.godziny.classList.add('czeka');
+    let slots;
+    try { ({ slots } = await api(`/api/availability?${zapytanie()}&date=${s.dzien}`)); } catch { if (nr === numer) pokaz('awaria', { przewin: false }); return; }
+    if (nr !== numer) return;
+    s.wolne = slots;
+    if (!slots.includes(s.godzina)) s.godzina = null;
+    rysujGodziny();
+  }
 
-  // Przyciski „Rezerwuj PAKIET…” wybierają usługę z góry
-  $$('[data-service]').forEach(link => {
-    link.addEventListener('click', () => {
-      const id = link.dataset.service;
-      const tryPick = () => {
-        if (!state.services.length) return setTimeout(tryPick, 120);
-        selectService(id);
-        if (state.step !== 1) showStep(1);
-      };
-      tryPick();
-    });
+  function rysujGodziny() {
+    // przy dłuższej liście najpierw same pełne godziny, reszta po kliknięciu
+    const pelne = s.wolne.filter(t => t.endsWith(':00'));
+    const krotko = !s.wszystkie && s.wolne.length > 9 && pelne.length && (!s.godzina || pelne.includes(s.godzina));
+    const lista = krotko ? pelne : s.wolne;
+    el.wiecej.hidden = !krotko;
+    el.godziny.classList.remove('czeka');
+    const rzedy = Math.ceil(lista.length / 3), dotad = Number(el.godziny.style.getPropertyValue('--rz')) || 0;
+    if (rzedy > dotad) el.godziny.style.setProperty('--rz', rzedy);      // karta nie skacze przy zmianie dnia
+    el.godziny.replaceChildren(...(lista.length
+      ? lista.map((t, i) => kafel({ grupa: 'godzina', wartosc: t, glowny: godz(t), zaznaczony: t === s.godzina, nr: i }))
+      : [brak('Ten dzień jest już zajęty. Wybierz inny.')]));
+  }
+
+  el.wiecej.addEventListener('click', () => {
+    s.wszystkie = true;
+    rysujGodziny();
+    $('input', el.godziny)?.focus({ preventScroll: true });
+  });
+  el.godziny.addEventListener('change', (e) => { s.godzina = e.target.value; el.zleTermin.textContent = ''; });
+
+  /* ---------- przejścia między widokami ---------- */
+  widoki.termin.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!s.dzien) return;
+    if (!s.godzina) {
+      el.zleTermin.textContent = 'Wybierz godzinę.';
+      $('input', el.godziny)?.focus({ preventScroll: true });
+      return;
+    }
+    $('#wybor-usluga').textContent = `${nazwa(s.usluga)}, ${zl(suma())}`;
+    const dod = dobrane().map(d => d.name.toLowerCase());
+    $('#wybor-termin').textContent = `${dlugo(s.dzien)}, ${godz(s.godzina)}` + (dod.length ? `\nDodatki: ${dod.join(', ')}` : '');
+    el.zleDane.textContent = '';
+    pokaz('dane');
+  });
+  $('#zmien').addEventListener('click', () => pokaz('termin'));
+  $('#nowa').addEventListener('click', () => {
+    s.godzina = null;
+    s.wybrane.clear();
+    widoki.dane.reset();
+    rysujDodatki();
+    el.dodatki.open = false;
+    wczytajDni();
+    pokaz('termin');
   });
 
-  /* ---------- godziny pracy (zgodne z panelem) ---------- */
-  const DAY_ORDER = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
-  const DAY_PL = { mon: 'Poniedziałek', tue: 'Wtorek', wed: 'Środa', thu: 'Czwartek', fri: 'Piątek', sat: 'Sobota', sun: 'Niedziela' };
+  /* ---------- dane i wysłanie ---------- */
+  const POLA = [
+    ['#f-imie', '#z-imie', (v) => v.trim().length >= 2, 'Wpisz imię.'],
+    ['#f-tel', '#z-tel', (v) => v.replace(/\D/g, '').length >= 9, 'Wpisz numer telefonu, 9 cyfr.'],
+  ];
+  const sprawdz = ([pole, blad, dobrze, tekst]) => {
+    const p = $(pole), ok = dobrze(p.value);
+    p.setAttribute('aria-invalid', String(!ok));
+    $(blad).textContent = ok ? '' : tekst;
+    return ok;
+  };
+  POLA.forEach(p => {
+    $(p[0]).addEventListener('blur', (e) => { if (e.target.value) sprawdz(p); });
+    $(p[0]).addEventListener('input', (e) => { if (e.target.getAttribute('aria-invalid') === 'true') sprawdz(p); });
+  });
 
-  function renderHours(workDays) {
-    const list = $('#hoursList');
-    if (!list || !workDays) return;
+  const wysylanie = (tak) => {
+    s.wysyla = tak;
+    el.wyslij.setAttribute('aria-disabled', String(tak));
+    el.wyslij.textContent = tak ? 'Zapisuję…' : 'Zarezerwuj';
+  };
 
-    // scalanie kolejnych dni o tych samych godzinach
-    const groups = [];
-    DAY_ORDER.forEach(key => {
-      const d = workDays[key];
-      const label = d?.enabled ? `${d.from} – ${d.to}` : 'nieczynne';
-      const last = groups[groups.length - 1];
-      if (last && last.label === label) last.days.push(key);
-      else groups.push({ label, days: [key] });
+  widoki.dane.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (s.wysyla) return;
+    const zle = POLA.filter(p => !sprawdz(p));
+    if (zle.length) { $(zle[0][0]).focus(); return; }
+    wysylanie(true);
+    el.zleDane.textContent = '';
+    const pola = new FormData(widoki.dane);
+    try {
+      const { booking } = await api('/api/bookings', {
+        method: 'POST',
+        body: JSON.stringify({ service: s.usluga.id, addons: [...s.wybrane], date: s.dzien, time: s.godzina, ...Object.fromEntries(pola) }),
+      });
+      paragon(booking);
+      pokaz('gotowe');
+    } catch (b) {
+      if (b.status === 409) {
+        s.godzina = null;
+        wczytajDni();
+        pokaz('termin');
+        el.zleTermin.textContent = 'Ten termin ktoś właśnie zajął. Wybierz inny.';
+      } else {
+        el.zleDane.textContent = `${b.message} Spróbuj jeszcze raz albo zadzwoń: 601\u00a0666\u00a0113.`;
+      }
+    } finally {
+      wysylanie(false);
+    }
+  });
+
+  function paragon(r) {
+    const wiersze = [
+      ['Usługa', nazwa({ name: r.serviceName })],
+      r.addons?.length && ['Dodatki', r.addons.map(d => d.name).join(', ')],
+      ['Termin', `${dlugo(r.date)}, ${godz(r.time)}`],
+      ['Czas', czas(r.duration)],
+      ['Cena', Number(s.usluga.price) > 0 ? zl(r.price) : 'wycena'],
+      ['Numer', r.code],
+    ].filter(Boolean);
+    el.paragon.replaceChildren(...wiersze.map(([co, ile]) => {
+      const d = document.createElement('div'), t = document.createElement('dt'), w = document.createElement('dd');
+      t.textContent = co; w.textContent = ile;
+      d.append(t, w);
+      return d;
+    }));
+  }
+
+  /* ---------- ceny i godziny pracy prosto z panelu ---------- */
+  function cennik(uslugi) {
+    const lista = $('#cennik'), wzor = lista.firstElementChild;
+    const wiersze = uslugi.map(u => {
+      const li = $(`[data-usluga="${CSS.escape(u.id)}"]`, lista)?.closest('li') || wzor.cloneNode(true), a = $('a', li);
+      a.dataset.usluga = u.id;
+      $('strong', a).textContent = nazwa(u);
+      $('span', a).textContent = [lam(u.desc || ''), Number(u.price) > 0 && okolo(u.duration)].filter(Boolean).join(' ');
+      $('em', a).textContent = zl(u.price);
+      return li;
     });
+    if (wiersze.length !== lista.children.length || wiersze.some((w, i) => w !== lista.children[i])) lista.replaceChildren(...wiersze);
+    const ceny = uslugi.map(u => Number(u.price)).filter(c => c > 0);
+    if (ceny.length) $('#gora p span').textContent = `Mogilno i\u00a0okolice, od\u00a0${zl(Math.min(...ceny))}.`;
+  }
 
-    list.innerHTML = '';
-    groups.forEach(g => {
-      const name = g.days.length === 1
-        ? DAY_PL[g.days[0]]
-        : `${DAY_PL[g.days[0]]} – ${DAY_PL[g.days[g.days.length - 1]].toLowerCase()}`;
-      const li = document.createElement('li');
-      const span = document.createElement('span');
-      span.textContent = name;
-      const strong = document.createElement('strong');
-      strong.textContent = g.label;
-      li.append(span, strong);
-      list.append(li);
+  function godzinyPracy(dni) {
+    const grupy = [];
+    Object.keys(DNI).forEach(d => {
+      const w = dni?.[d];
+      if (!w?.enabled) return grupy.push(null);
+      const g = `${godz(w.from)}–${godz(w.to)}`, o = grupy[grupy.length - 1];
+      if (o && o.g === g) o.doo = d; else grupy.push({ od: d, doo: d, g });
     });
+    const tekst = grupy.filter(Boolean).map(x => `${DNI[x.od]}${x.od === x.doo ? '' : '–' + DNI[x.doo]} ${x.g}`).join(', ');
+    if (tekst) $('#godziny-pracy').textContent = tekst;
   }
 
   /* ---------- start ---------- */
-  (async () => {
-    try {
-      const { services, addons, workDays } = await api('/api/services');
-      if (!services || !services.length) return goOffline();
-      state.services = services;
-      state.addons = addons || [];
-      booking.dataset.state = 'ready';
-      renderServices();
-      renderAddons();
-      renderHours(workDays);
-      showStep(1);
-    } catch {
-      goOffline();
-    }
-  })();
+  el.uslugi.replaceChildren(...puste(4));
+  el.dni.replaceChildren(...puste(5));
+  el.godziny.replaceChildren(...puste(9));
+  const gotowe = api('/api/services').then(({ services, addons, workDays }) => {
+    if (!services?.length) throw new Error('brak usług');
+    s.uslugi = services;
+    s.dodatki = addons || [];
+    cennik(services);
+    godzinyPracy(workDays);
+    rysujUslugi();
+    if (!s.usluga) wybierzUsluge(services[0].id);
+  }).catch(() => pokaz('awaria', { przewin: false }));
 })();

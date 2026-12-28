@@ -84,12 +84,14 @@ Dodatki: niewidzialna wycieraczka 50 zł, mycie felg 40 zł, mycie rinseless
 do pakietu Diament). Dojazd: Mogilno i do 10 km w cenie, powyżej 1,50 zł/km.
 Cennik dotyczy samochodów osobowych.
 
-**Gdzie to zmieniać, gdy cennik się zmieni — w dwóch miejscach:**
+**Gdzie to zmieniać, gdy cennik się zmieni:** tylko w **Panel → Usługi**. Nazwy,
+krótkie opisy, ceny i czas w cenniku na stronie oraz w rezerwacji podmieniają się
+same. W [index.html](index.html) wpisane są te same ceny na start (zanim odpowie
+serwer), więc przy dużej zmianie cennika popraw je też tam, razem ze zdaniem
+o dojeździe pod listą.
 
-1. **Panel → Usługi** — pakiety i dodatki widoczne w rezerwacji online
-   (zapisują się w `data/settings.json`).
-2. [index.html](index.html) — sekcja `#pakiety`: karty pakietów (`.price-value`),
-   lista `.addons` z dodatkami oraz zdanie o dojeździe pod nagłówkiem.
+Przy pakiecie nie pokazują się dodatki, które już zawiera (pole `includedIn`
+w `server.js`).
 
 W cenniku online **cena 0 znaczy „wycena indywidualna"** — tak jest ustawiony
 pakiet Szybka sprzedaż. Po ustaleniu kwoty z klientem wpisz ją w panelu
@@ -97,50 +99,50 @@ w szczegółach rezerwacji (pole „Cena"), żeby poprawnie liczył się przych�
 
 ### Zdjęcia
 
-Na stronie są **zdjęcia przykładowe** pobrane z serwisu [Pexels](https://www.pexels.com)
-(licencja Pexels: darmowa, również komercyjnie, bez obowiązku podawania autora).
-To zdjęcia obcych aut — docelowo zastąp je własnymi realizacjami, bo to one
-sprzedają usługę najlepiej.
+Na stronie jest **jedno zdjęcie przykładowe** z serwisu [Unsplash](https://unsplash.com/photos/NeH9w4CdmnA)
+(licencja Unsplash: darmowa, również komercyjnie, bez obowiązku podawania autora).
+To obce auto. Docelowo zastąp je własnymi realizacjami, bo to one sprzedają usługę
+najlepiej.
 
-Podmieniasz, zachowując te same nazwy plików (albo poprawiasz ścieżki w `index.html`):
-
-| Plik | Gdzie się pokazuje | Rozmiar |
+| Pliki | Gdzie się pokazują | Rozmiar |
 |---|---|---|
-| `przed.jpg` | lewa strona suwaka „przed / po" | 1200 × 800, poziome |
-| `po.jpg` | prawa strona suwaka | 1200 × 800, **ten sam kadr!** |
-| `galeria-1-mycie.jpg` … `galeria-6-dojazd.jpg` | kafelki galerii | 800 × 1000 |
-| `og-cover.png` | miniaturka przy udostępnianiu linku na FB / WhatsApp | 1200 × 630 |
+| `auto-1200`, `auto-1920`, `auto-2880` | czyste auto na pierwszym ekranie | 1200 / 1920 / 2880 px szerokości |
+| `brud-800`, `brud-1260`, `brud-1890` | brudna warstwa, którą zmywa linia na starcie | wycinek z przezroczystością, leży dokładnie na aucie |
+| `bok-przed-1200`, `bok-przed-2100`, `bok-przed-tel-1076` | suwak, lewa strona | 16:10, na telefon 0,82:1 |
+| `bok-po-1200`, `bok-po-2100`, `bok-po-tel-1076` | suwak, prawa strona | jak wyżej, **ten sam kadr!** |
+| `og-cover.jpg` | miniaturka przy udostępnianiu linku na FB / WhatsApp | 1200 × 630 |
 
-**Uwaga do suwaka „przed / po":** obecne `przed.jpg` i `po.jpg` to ten sam kadr —
-wersja „przed" została przygotowana jako zabrudzona, żeby pokazać działanie
-suwaka. Przy własnych zdjęciach zrób oba ujęcia **z tego samego miejsca i pod
-tym samym kątem**, przed pracą i po niej. Suwak działa tylko wtedy, gdy kadry
-się pokrywają.
+Każde zdjęcie jest w dwóch formatach: `.avif` (lżejszy) i `.webp` (zapas dla starszych
+przeglądarek).
 
-Zdjęcia zapisuj jako `.jpg` (albo `.webp` — jeszcze lżejsze) i trzymaj poniżej
-ok. 300 kB na plik, żeby strona szybko się otwierała na telefonie.
+**Uwaga do „przed i po":** brud na zdjęciu jest prawdziwy, a czysta wersja to retusz
+tego samego zdjęcia, zrobiony na potrzeby pokazu. Prawdziwa firma musi tu dać własne
+zdjęcia: oba ujęcia **z tego samego miejsca i pod tym samym kątem**, przed pracą
+i po niej.
 
 ### Teksty i dane kontaktowe
 
 Telefon, e-mail, Instagram i Facebook są wpisane w [index.html](index.html).
 Jeśli coś się zmieni, wyszukaj w pliku `601 666 113` i podmień wszystkie miejsca
-(telefon występuje też jako `tel:+48601666113` i `wa.me/48601666113`).
-
-**WhatsApp:** jeśli firma nie używa WhatsAppa, usuń kafelek „WhatsApp" z sekcji
-kontaktu i link w sekcji cennika.
+(telefon występuje też jako `tel:+48601666113`), a potem to samo w [main.js](assets/js/main.js).
 
 ---
 
 ## 3. Jak działa rezerwacja
 
-Klient przechodzi cztery kroki: **usługa → dodatki → termin → dane kontaktowe**.
-Rezerwacja trafia od razu do panelu ze statusem „Nowa".
+Wszystko dzieje się na jednej karcie: klient wybiera **usługę, dzień i godzinę**,
+podaje **imię i telefon** i dostaje potwierdzenie z numerem. Adres i auto są
+opcjonalne. Rezerwacja trafia od razu do panelu ze statusem „Nowa". Kliknięcie
+usługi w cenniku od razu ją wybiera i przewija do karty.
 
-Dodatki (krok 2) są opcjonalne — można je pominąć. Doliczają się do ceny
-**i do czasu wizyty**, więc system od razu blokuje w grafiku odpowiednio więcej
-miejsca. Dodatek może mieć inną cenę w zestawie z konkretnym pakietem (np. pranie
-skóry kosztuje 150 zł osobno, ale 50 zł dokupione do Diamentu) — ustawia się to
-w **Panel → Usługi → Dodatki**, w polach „Taniej w pakiecie".
+Dodatki są schowane pod przyciskiem „Dodatki". Doliczają się do ceny **i do czasu
+wizyty**, więc system od razu blokuje w grafiku odpowiednio więcej miejsca. Dodatek
+może mieć inną cenę w zestawie z konkretnym pakietem (np. pranie skóry kosztuje
+150 zł osobno, ale 50 zł dokupione do Diamentu): ustawia się to w **Panel → Usługi
+→ Dodatki**, w polach „Taniej w pakiecie".
+
+Na pasku widać tylko dni, w których są wolne miejsca. Gdy godzin jest dużo, najpierw
+pokazują się pełne, a reszta po kliknięciu „Więcej godzin".
 
 Wolne godziny system liczy sam, na podstawie ustawień z panelu:
 
@@ -153,6 +155,7 @@ Wolne godziny system liczy sam, na podstawie ustawień z panelu:
 | Maks. wizyt dziennie | zabezpieczenie przed przeładowaniem dnia | 2 |
 | Rezerwacja na ile dni w przód | jak długi kalendarz widzi klient | 45 dni |
 | Dni zablokowane | urlop, wolne, serwis sprzętu | — |
+| Święta | ustawowo wolne w Polsce, liczone same (`jestSwieto` w `server.js`) | zawsze wolne |
 
 System **nie pozwoli** zarezerwować terminu, który koliduje z inną wizytą
 (razem z buforem) — a jeśli dwie osoby klikną ten sam termin w tej samej chwili,
@@ -332,8 +335,9 @@ package.json            skróty: npm run dev / npm start
 robots.txt              zasady dla wyszukiwarek
 assets/
   css/style.css         style strony
-  js/main.js            menu, animacje, suwak przed/po, widget rezerwacji
+  js/main.js            menu, animacje, suwak przed i po, rezerwacja
   img/                  zdjęcia (do podmiany na własne)
+  fonts/                Geist (licencja OFL), ładowany z tej strony, nie z Google
 admin/
   index.html            panel administracyjny
   admin.css             style panelu
@@ -343,14 +347,13 @@ data/                   dane w trybie lokalnym (nie commitować)
 
 ---
 
-## 9. Uwagi projektowe (mobile first)
+## 9. Uwagi projektowe
 
-* Cała strona projektowana od 375 px w górę — desktop to rozszerzenie, nie odwrotnie.
-* Przyciski i pola mają min. 44–52 px wysokości (wymóg wygodnego tapania).
-* Pola formularzy mają czcionkę 16 px — dzięki temu iPhone nie przybliża ekranu przy wpisywaniu.
-* Dolny pasek „Zadzwoń / Rezerwuj" pojawia się po zjechaniu z pierwszego ekranu i respektuje obszar gestów iPhone'a (`safe-area-inset`).
-* Brak poziomego przewijania — zweryfikowane pomiarem na 375 px i 1280 px.
-* Efekty hover są zamknięte w `@media (hover:hover)`, więc na dotyku nie „przyklejają się" po tapnięciu.
-* Animowane są wyłącznie `transform`, `opacity` i `filter` — nie powodują przeliczania układu strony.
-* Animacje wyłączają się automatycznie, gdy w telefonie włączona jest opcja „ogranicz ruch".
-* Kolorystyka i logo w jednym kluczu: czerń, biel i „lodowy" akcent — pod diament z logo.
+* Jedno zdanie, jeden przycisk i jedno zdjęcie na pierwszym ekranie. Kolory: biel i czerń.
+* Sprawdzone od 320 do 2560 px szerokości, bez przewijania na boki.
+* Przyciski i pola mają co najmniej 44 px wysokości, a pola formularza czcionkę co najmniej 16 px,
+  dzięki czemu iPhone nie przybliża ekranu przy wpisywaniu.
+* Suwak działa myszką, palcem i strzałkami na klawiaturze. Ruch palcem w górę i w dół przewija stronę.
+* Dni, godziny i usługi to zwykłe pola wyboru, więc całą rezerwację da się zrobić klawiaturą.
+* Animacje wyłączają się same, gdy w systemie włączona jest opcja „ogranicz ruch".
+* Gdy skrypt albo serwer nie odpowiada, zamiast rezerwacji widać numer telefonu.
