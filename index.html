@@ -27,8 +27,8 @@
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/geist-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/style.css?v=3">
-<script src="assets/js/main.js?v=3" defer onerror="document.documentElement.classList.remove('js')"></script>
+<link rel="stylesheet" href="assets/css/style.css?v=4">
+<script src="assets/js/main.js?v=4" defer onerror="document.documentElement.classList.remove('js')"></script>
 </head>
 
 <body>
@@ -36,6 +36,7 @@
 
 <svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
   <symbol id="znak" viewBox="0 0 27 25"><path d="M7 1.5h13l5.5 7-12 15-12-15zM1.5 8.5h24M9.5 8.5l4 15 4-15" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="gwiazda" viewBox="0 0 24 24"><path d="m12 2.6 2.9 6.1 6.6.9-4.8 4.6 1.2 6.6L12 17.6l-5.9 3.2 1.2-6.6L2.5 9.6l6.6-.9z" stroke-width="1.6" stroke-linejoin="round"/></symbol>
 </svg>
 
 <header class="nav" id="nav">
@@ -43,7 +44,9 @@
     <a class="logo" href="#gora" aria-label="DIAMENT, początek strony"><svg width="26" height="24" aria-hidden="true"><use href="#znak"/></svg>DIAMENT</a>
     <nav aria-label="Menu">
       <a href="#przed">Przed i po</a>
+      <a href="#galeria">Galeria</a>
       <a href="#uslugi">Usługi i ceny</a>
+      <a href="#opinie">Opinie</a>
     </nav>
     <a class="btn" href="#rezerwacja">Zarezerwuj termin</a>
     <button class="ham" id="ham" type="button" aria-label="Otwórz menu" aria-expanded="false" aria-controls="menu"></button>
@@ -53,7 +56,9 @@
 <div class="menu" id="menu">
   <nav aria-label="Menu na telefonie">
     <a href="#przed">Przed i po</a>
+    <a href="#galeria">Galeria</a>
     <a href="#uslugi">Usługi i ceny</a>
+    <a href="#opinie">Opinie</a>
     <a href="#kontakt">Kontakt</a>
   </nav>
   <a class="btn" href="#rezerwacja">Zarezerwuj termin</a>
@@ -106,6 +111,47 @@
   </div>
 </section>
 
+<!-- ============ GALERIA ============ -->
+<!-- Prawdziwe zdjęcia DIAMENTU. Kolejne auto = kolejne <li> według wzoru (opis w README) -->
+<section class="s" id="galeria">
+  <div class="w">
+    <h2 class="r">Nasza galeria.</h2>
+    <ul class="gal r" id="gal">
+      <li class="g1"><a href="assets/img/bmw-przod-1640.webp">
+        <picture>
+          <source type="image/avif" srcset="assets/img/bmw-przod-900.avif 900w, assets/img/bmw-przod-1640.avif 1640w" sizes="(min-width: 1288px) 730px, (min-width: 761px) 60vw, calc(100vw - 40px)">
+          <img src="assets/img/bmw-przod-900.webp" srcset="assets/img/bmw-przod-900.webp 900w, assets/img/bmw-przod-1640.webp 1640w" sizes="(min-width: 1288px) 730px, (min-width: 761px) 60vw, calc(100vw - 40px)" width="1640" height="1093" alt="Umyte BMW serii 3 od przodu, niebieski lakier odbija niebo" loading="lazy" decoding="async">
+        </picture>
+      </a></li>
+      <li class="g2"><a href="assets/img/bmw-bok-1040.webp">
+        <picture>
+          <source type="image/avif" srcset="assets/img/bmw-bok-560.avif 560w, assets/img/bmw-bok-1040.avif 1040w" sizes="(min-width: 1288px) 500px, (min-width: 761px) 40vw, 47vw">
+          <img src="assets/img/bmw-bok-560.webp" srcset="assets/img/bmw-bok-560.webp 560w, assets/img/bmw-bok-1040.webp 1040w" sizes="(min-width: 1288px) 500px, (min-width: 761px) 40vw, 47vw" width="1040" height="1300" alt="Bok BMW po myciu, w lakierze odbijają się drzewa" loading="lazy" decoding="async">
+        </picture>
+      </a></li>
+      <li class="g3"><a href="assets/img/bmw-fotel-przed-1040.webp">
+        <picture>
+          <source type="image/avif" srcset="assets/img/bmw-fotel-przed-560.avif 560w, assets/img/bmw-fotel-przed-1040.avif 1040w" sizes="(min-width: 1288px) 400px, (min-width: 761px) 32vw, 47vw">
+          <img src="assets/img/bmw-fotel-przed-560.webp" srcset="assets/img/bmw-fotel-przed-560.webp 560w, assets/img/bmw-fotel-przed-1040.webp 1040w" sizes="(min-width: 1288px) 400px, (min-width: 761px) 32vw, 47vw" width="1040" height="1300" alt="Przed: brudny fotel, śmieci i puszka w uchwycie" loading="lazy" decoding="async">
+        </picture><b class="a" aria-hidden="true">Przed</b>
+      </a></li>
+      <li class="g4"><a href="assets/img/bmw-fotel-po-1040.webp">
+        <picture>
+          <source type="image/avif" srcset="assets/img/bmw-fotel-po-560.avif 560w, assets/img/bmw-fotel-po-1040.avif 1040w" sizes="(min-width: 1288px) 400px, (min-width: 761px) 32vw, 47vw">
+          <img src="assets/img/bmw-fotel-po-560.webp" srcset="assets/img/bmw-fotel-po-560.webp 560w, assets/img/bmw-fotel-po-1040.webp 1040w" sizes="(min-width: 1288px) 400px, (min-width: 761px) 32vw, 47vw" width="1040" height="1300" alt="Po: ten sam fotel i kokpit, wyczyszczone" loading="lazy" decoding="async">
+        </picture><b class="b" aria-hidden="true">Po</b>
+      </a></li>
+      <li class="g5"><a href="assets/img/bmw-tunel-1040.webp">
+        <picture>
+          <source type="image/avif" srcset="assets/img/bmw-tunel-560.avif 560w, assets/img/bmw-tunel-1040.avif 1040w" sizes="(min-width: 1288px) 400px, (min-width: 761px) 32vw, 47vw">
+          <img src="assets/img/bmw-tunel-560.webp" srcset="assets/img/bmw-tunel-560.webp 560w, assets/img/bmw-tunel-1040.webp 1040w" sizes="(min-width: 1288px) 400px, (min-width: 761px) 32vw, 47vw" width="1040" height="1300" alt="Czysty tunel środkowy i fotele" loading="lazy" decoding="async">
+        </picture>
+      </a></li>
+    </ul>
+    <p class="dop r">BMW serii&nbsp;3, Mogilno. Środek i&nbsp;karoseria.</p>
+  </div>
+</section>
+
 <!-- ============ USŁUGI I CENY ============ -->
 <!-- Nazwy, opisy, ceny i czas podmieniają się same na te z panelu (main.js) -->
 <section class="s" id="uslugi">
@@ -118,6 +164,32 @@
       <li class="r"><a href="#rezerwacja" data-usluga="sprzedaz"><strong>Szybka sprzedaż</strong><span>Pakiet Diament i&nbsp;sesja zdjęciowa auta.</span><em>wycena</em><i aria-hidden="true"></i></a></li>
     </ul>
     <p class="dop r">Dojazd do 10&nbsp;km od Mogilna w&nbsp;cenie, dalej 1,50&nbsp;zł za kilometr.</p>
+  </div>
+</section>
+
+<!-- ============ OPINIE ============ -->
+<!-- Opinie przykładowe. Dla klienta: wstaw prawdziwe i usuń podpis pod listą -->
+<section class="s" id="opinie">
+  <div class="w">
+    <h2 class="r">Opinie.</h2>
+    <ul class="ops r">
+      <li>
+        <div class="ocena" role="img" aria-label="Ocena 5 na 5"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#gwiazda"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#gwiazda"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#gwiazda"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#gwiazda"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#gwiazda"/></svg></div>
+        <p>Fotele spisałam już na straty. Po praniu nie ma śladu po&nbsp;kawie.</p>
+        <footer><b>Marta</b>, Skoda Octavia</footer>
+      </li>
+      <li>
+        <div class="ocena" role="img" aria-label="Ocena 5 na 5"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#gwiazda"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#gwiazda"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#gwiazda"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#gwiazda"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#gwiazda"/></svg></div>
+        <p>Przyjechali pod dom, a&nbsp;ja w&nbsp;tym czasie normalnie pracowałem. Auto wygląda jak z&nbsp;salonu.</p>
+        <footer><b>Tomek</b>, Audi A4</footer>
+      </li>
+      <li>
+        <div class="ocena" role="img" aria-label="Ocena 5 na 5"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#gwiazda"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#gwiazda"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#gwiazda"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#gwiazda"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#gwiazda"/></svg></div>
+        <p>Byli punktualnie. Sierść psa zniknęła z&nbsp;całego bagażnika.</p>
+        <footer><b>Ania</b>, Kia Sportage</footer>
+      </li>
+    </ul>
+    <p class="dop r">Opinie przykładowe.</p>
   </div>
 </section>
 
@@ -218,6 +290,14 @@
     </div>
   </div>
 </section>
+
+<!-- powiększone zdjęcie -->
+<dialog class="lupa" id="lupa" aria-label="Zdjęcie z galerii">
+  <img id="lupa-img" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="">
+  <button class="l-x" type="button" aria-label="Zamknij"></button>
+  <button class="l-w" type="button" aria-label="Poprzednie zdjęcie"></button>
+  <button class="l-n" type="button" aria-label="Następne zdjęcie"></button>
+</dialog>
 
 </main>
 

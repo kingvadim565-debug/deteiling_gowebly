@@ -164,6 +164,16 @@ druga dostanie komunikat z prośbą o wybór innej godziny.
 Godziny pracy pokazane na stronie w sekcji „Kontakt" pobierają się z panelu —
 zmieniasz je w jednym miejscu.
 
+### Galeria i opinie
+
+**Galeria** (sekcja `#galeria` w `index.html`) pokazuje prawdziwe zdjęcia DIAMENTU.
+Pliki leżą w `assets/img/` jako `bmw-*`, każde w dwóch szerokościach, `.avif` i `.webp`.
+Kolejne zdjęcie dodajesz, kopiując cały element `<li>` i zmieniając nazwy plików oraz opis `alt`.
+Układ (`g1` do `g5`) ustawia `assets/css/style.css`.
+
+**Opinie** (sekcja `#opinie` w `index.html`) są przykładowe i tak podpisane.
+Przed oddaniem strony klientowi wstaw prawdziwe opinie i usuń podpis pod listą.
+
 ---
 
 ## 4. Panel administracyjny

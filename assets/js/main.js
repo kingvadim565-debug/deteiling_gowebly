@@ -99,6 +99,38 @@
     ustaw(cel);
   }
 
+  /* ---------- galeria: zdjęcie na cały ekran ---------- */
+  const lupa = $('#lupa'), lupaImg = $('#lupa-img'), fotki = $$('#gal a');
+  let ktora = 0;
+  const pokazFotke = (n) => {
+    ktora = (n + fotki.length) % fotki.length;
+    lupaImg.src = fotki[ktora].href;
+    lupaImg.alt = $('img', fotki[ktora]).alt;
+  };
+  if (lupa.showModal) {
+    fotki.forEach((a, i) => a.addEventListener('click', (e) => {
+      if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+      e.preventDefault();
+      pokazFotke(i);
+      lupa.showModal();
+    }));
+    $('.l-x', lupa).addEventListener('click', () => lupa.close());
+    $('.l-w', lupa).addEventListener('click', () => pokazFotke(ktora - 1));
+    $('.l-n', lupa).addEventListener('click', () => pokazFotke(ktora + 1));
+    lupa.addEventListener('click', (e) => { if (e.target === lupa) lupa.close(); });
+    lupa.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') pokazFotke(ktora - 1);
+      if (e.key === 'ArrowRight') pokazFotke(ktora + 1);
+    });
+    let palec = null;
+    lupa.addEventListener('touchstart', (e) => { palec = e.touches.length === 1 ? e.touches[0].clientX : null; }, { passive: true });
+    lupa.addEventListener('touchend', (e) => {
+      if (palec === null) return;
+      const d = e.changedTouches[0].clientX - palec;
+      if (Math.abs(d) > 50) pokazFotke(ktora + (d < 0 ? 1 : -1));
+    });
+  }
+
   /* =========================================================
      REZERWACJA
      Trzy widoki w jednej karcie: termin, dane, gotowe.
