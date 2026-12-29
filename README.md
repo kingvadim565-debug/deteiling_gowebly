@@ -99,26 +99,58 @@ w szczegółach rezerwacji (pole „Cena"), żeby poprawnie liczył się przych�
 
 ### Zdjęcia
 
-Na stronie jest **jedno zdjęcie przykładowe** z serwisu [Unsplash](https://unsplash.com/photos/NeH9w4CdmnA)
-(licencja Unsplash: darmowa, również komercyjnie, bez obowiązku podawania autora).
-To obce auto. Docelowo zastąp je własnymi realizacjami, bo to one sprzedają usługę
-najlepiej.
+Zdjęcia w galerii są **przykładowe** (Unsplash) i tak podpisane. Hala i czarne auto na pierwszym
+ekranie to **grafika 3D zrobiona dla tej strony**, nie zdjęcie.
 
-| Pliki | Gdzie się pokazują | Rozmiar |
-|---|---|---|
-| `auto-1200`, `auto-1920`, `auto-2880` | czyste auto na pierwszym ekranie | 1200 / 1920 / 2880 px szerokości |
-| `brud-800`, `brud-1260`, `brud-1890` | brudna warstwa, którą zmywa linia na starcie | wycinek z przezroczystością, leży dokładnie na aucie |
-| `bok-przed-1200`, `bok-przed-2100`, `bok-przed-tel-1076` | suwak, lewa strona | 16:10, na telefon 0,82:1 |
-| `bok-po-1200`, `bok-po-2100`, `bok-po-tel-1076` | suwak, prawa strona | jak wyżej, **ten sam kadr!** |
-| `og-cover.jpg` | miniaturka przy udostępnianiu linku na FB / WhatsApp | 1200 × 630 |
+| Pliki | Co to jest |
+|---|---|
+| `assets/scena/k` | klatki sceny na komputer, 1920 × 1080 |
+| `assets/scena/t` | te same ujęcia w pionie, na telefon, 900 × 1600 |
+| `assets/img/scena-stop`, `scena-stop-tel` | nieruchomy obraz, gdy animacja nie może działać |
+| `assets/img/auto-…` | galeria: zdjęcia przykładowe, lista niżej |
+| `assets/img/og-cover.jpg` | miniaturka przy udostępnianiu linku na FB / WhatsApp, 1200 × 630 |
 
-Każde zdjęcie jest w dwóch formatach: `.avif` (lżejszy) i `.webp` (zapas dla starszych
-przeglądarek).
+### Scena na pierwszym ekranie
 
-**Uwaga do „przed i po":** brud na zdjęciu jest prawdziwy, a czysta wersja to retusz
-tego samego zdjęcia, zrobiony na potrzeby pokazu. Prawdziwa firma musi tu dać własne
-zdjęcia: oba ujęcia **z tego samego miejsca i pod tym samym kątem**, przed pracą
-i po niej.
+Na górze okno ze sceną jest mniejsze i stoi pod hasłem, przewijanie je otwiera (`--k` w stylach, `ROSNIE` w `main.js`).
+Dalej przewijanie przesuwa gotowe klatki 3D, jak film cofany i puszczany palcem. Kółko myszy jest wygładzone,
+więc obraz idzie równo zamiast skakać o ząbek (sekcja „miękkie kółko myszy" w `main.js`).
+
+| Klatki | Ujęcie |
+|---|---|
+| `s00`–`s15` | zapalają się lampy, auto jest brudne |
+| `b00`, `c00` | brudne i czyste auto w tym samym kadrze, między nimi idzie struga wody |
+| `d00`–`d71` | kamera okrąża przód i podjeżdża do maski |
+| `m00`–`m71` | lampy odbite w masce, rysy, polerowanie, powłoka, kropla i kręgi na wodzie |
+| `z00`–`z47` | kamera wraca, w bramie zachodzi słońce |
+
+Strugę wody rysuje na żywo karta graficzna (`assets/js/scena.js`, WebGL, bez żadnych bibliotek).
+Ona też dorysowuje obraz między dwiema klatkami: `ruch.webp` to mapa, która dla każdej pary klatek mówi,
+dokąd przesuwa się każdy kawałek obrazu, a `ruch.json` to jej opis i tor spadającej kuli. Dzięki temu
+przewijanie jest płynne, a gdy strona stoi, widać prawdziwą, ostrą klatkę. Bez tych dwóch plików strona
+działa dalej, tylko pokazuje najbliższą klatkę. Mapa pasuje wyłącznie do tych klatek: po ich podmianie
+trzeba ją policzyć od nowa albo usunąć.
+Łuki polerki (`luki.webp`) i ryski (`rysy.webp`) to osobne warstwy, które jadą po czystych klatkach `m15`–`m34`.
+Klatki są zapisane na trzy sposoby:
+
+- `s-00.bin`, `d-05.bin` i tak dalej: krótkie filmy H.264, po cztery klatki w pliku. To główna droga. Klatkę
+  rozpakowuje sprzętowo karta graficzna w 1–2 ms (WebCodecs), dlatego scena jest płynna także na słabszym telefonie.
+- `s00.avif`, `d20.avif` i tak dalej: te same klatki jako zwykłe obrazy. Bierze je przeglądarka, która nie umie
+  pokazać filmu klatka po klatce albo myli w nim kolory. Strona sprawdza to sama przy każdym wejściu.
+- `male-d.avif`, `male-m.avif`, `male-z.avif`: wszystkie klatki ujęcia w małym rozmiarze na jednym arkuszu.
+  Widać je tylko wtedy, gdy ktoś przewija, zanim pobiorą się duże.
+Na telefonie reszta dochodzi po dwóch sekundach albo przy pierwszym przewinięciu, a przy włączonym
+oszczędzaniu danych pobiera się tylko to, co właśnie widać. Pliki zostają w pamięci przeglądarki na rok,
+więc po podmianie klatek zwiększ w `scena.js` numer `WERSJA`. `assets/js/main.js` pilnuje, które ujęcie
+i który napis widać przy jakim przewinięciu (`UJECIA`, `MY`, `DO`, `MA`, `ZA`).
+Bez WebGL, w przeglądarce bez obsługi AVIF albo przy włączonym „ogranicz ruch" widać jedno nieruchome ujęcie.
+
+**Autor skanu, którego trzeba podawać:** felgi i wymiary auta pochodzą ze skanu
+[„Mercedes-Benz G500 (2018)"](https://sketchfab.com/models/40570e04d85642c886b0ff64ca9b44dd),
+autor [arttujulin](https://sketchfab.com/arttujulin), licencja
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.pl), zmienione. Nadwozie i opony są wymodelowane
+od nowa, w miejscu znaku producenta jest diament. Podpis jest w stopce strony i musi tam zostać,
+dopóki strona używa tych klatek.
 
 ### Teksty i dane kontaktowe
 
@@ -130,10 +162,10 @@ Jeśli coś się zmieni, wyszukaj w pliku `601 666 113` i podmień wszystkie mie
 
 ## 3. Jak działa rezerwacja
 
-Wszystko dzieje się na jednej karcie: klient wybiera **usługę, dzień i godzinę**,
-podaje **imię i telefon** i dostaje potwierdzenie z numerem. Adres i auto są
-opcjonalne. Rezerwacja trafia od razu do panelu ze statusem „Nowa". Kliknięcie
-usługi w cenniku od razu ją wybiera i przewija do karty.
+Przycisk „Rezerwuj" wysuwa panel z prawej strony. Klient wybiera **rodzaj auta, usługę, dzień i godzinę**,
+podaje **imię i telefon** i dostaje potwierdzenie z numerem. Adres jest
+opcjonalny. Rodzaj auta nie zmienia ceny, trafia do panelu jako informacja. Rezerwacja trafia od razu do panelu ze statusem „Nowa". Kliknięcie
+usługi w cenniku otwiera panel z tą usługą.
 
 Dodatki są schowane pod przyciskiem „Dodatki". Doliczają się do ceny **i do czasu
 wizyty**, więc system od razu blokuje w grafiku odpowiednio więcej miejsca. Dodatek
@@ -166,10 +198,19 @@ zmieniasz je w jednym miejscu.
 
 ### Galeria i opinie
 
-**Galeria** (sekcja `#galeria` w `index.html`) pokazuje prawdziwe zdjęcia DIAMENTU.
-Pliki leżą w `assets/img/` jako `bmw-*`, każde w dwóch szerokościach, `.avif` i `.webp`.
-Kolejne zdjęcie dodajesz, kopiując cały element `<li>` i zmieniając nazwy plików oraz opis `alt`.
-Układ (`g1` do `g5`) ustawia `assets/css/style.css`.
+**Galeria** (sekcja `#galeria` w `index.html`) to jeden pasek, który sam powoli jedzie i daje się przeciągnąć.
+Zdjęcia są przykładowe: przed oddaniem strony klientowi wstaw jego własne i usuń podpis pod paskiem.
+Pliki leżą w `assets/img/` jako `auto-*`, w dwóch wysokościach (420 na pasek, 1200 do powiększenia), `.avif` i `.webp`.
+Kolejne zdjęcie dodajesz, kopiując cały element `<li>` i zmieniając nazwy plików, `width` oraz opis `alt`.
+
+| Plik | Źródło (licencja Unsplash, użycie bezpłatne) |
+|---|---|
+| `auto-lampa` | https://unsplash.com/photos/bwDfM793dFY |
+| `auto-zielone` | https://unsplash.com/photos/RqJ8TBk6D-Q |
+| `auto-fotele` | https://unsplash.com/photos/DszMxkyQ2Fk |
+| `auto-czarne` | https://unsplash.com/photos/hbQgmSJpJY0 |
+| `auto-terenowe` | https://unsplash.com/photos/iitZaIYBG8o |
+| `auto-reflektor` | https://unsplash.com/photos/G9qoOFjP8Hs |
 
 **Opinie** (sekcja `#opinie` w `index.html`) są przykładowe i tak podpisane.
 Przed oddaniem strony klientowi wstaw prawdziwe opinie i usuń podpis pod listą.
@@ -345,9 +386,11 @@ package.json            skróty: npm run dev / npm start
 robots.txt              zasady dla wyszukiwarek
 assets/
   css/style.css         style strony
-  js/main.js            menu, animacje, suwak przed i po, rezerwacja
+  js/main.js            menu, przewijana scena, galeria, rezerwacja
+  js/scena.js           obraz na pierwszym ekranie (klatki 3D i struga wody, WebGL)
+  scena/                klatki 3D: k (komputer), t (telefon)
   img/                  zdjęcia (do podmiany na własne)
-  fonts/                Geist (licencja OFL), ładowany z tej strony, nie z Google
+  fonts/                Geist i Unbounded (licencja OFL), ładowane z tej strony, nie z Google
 admin/
   index.html            panel administracyjny
   admin.css             style panelu
@@ -359,11 +402,10 @@ data/                   dane w trybie lokalnym (nie commitować)
 
 ## 9. Uwagi projektowe
 
-* Jedno zdanie, jeden przycisk i jedno zdjęcie na pierwszym ekranie. Kolory: biel i czerń.
+* Jedno krótkie hasło na ujęcie i jeden przycisk. Kolory: czerń, biel i lodowy błękit.
 * Sprawdzone od 320 do 2560 px szerokości, bez przewijania na boki.
 * Przyciski i pola mają co najmniej 44 px wysokości, a pola formularza czcionkę co najmniej 16 px,
   dzięki czemu iPhone nie przybliża ekranu przy wpisywaniu.
-* Suwak działa myszką, palcem i strzałkami na klawiaturze. Ruch palcem w górę i w dół przewija stronę.
 * Dni, godziny i usługi to zwykłe pola wyboru, więc całą rezerwację da się zrobić klawiaturą.
 * Animacje wyłączają się same, gdy w systemie włączona jest opcja „ogranicz ruch".
 * Gdy skrypt albo serwer nie odpowiada, zamiast rezerwacji widać numer telefonu.
