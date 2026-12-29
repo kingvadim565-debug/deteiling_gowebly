@@ -131,7 +131,7 @@ void main(){
   const plik = new Map(), mapa = new Map(), robi = new Set(), idzie = new Set();     // pobrane pliki, rozpakowane obrazy, w trakcie
   let kolejka = [], pobiera = 0, chce = [], licz = 0, poKlatce = () => {}, naBrak = () => {};
   const nazwa = (u, i) => u + String(i).padStart(2, '0');
-  const WERSJA = 5;                                                         // po podmianie klatek zwiększ numer, pamięć trzyma je rok
+  const WERSJA = 6;                                                         // po podmianie klatek zwiększ numer, pamięć trzyma je rok
   // Klatki z filmu leżą po cztery w pliku: pierwsza jest samodzielna, trzy następne zapisane jako różnice.
   // film: true, gdy przeglądarka je pokazuje, false, gdy scena bierze zwykłe obrazy, null, dopóki nie wiadomo
   const GR = 4;

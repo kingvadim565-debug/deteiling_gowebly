@@ -1,5 +1,5 @@
 /* =========================================================
-   DIAMENT | Mobile Detailing — serwer + API rezerwacji
+   GoWebly Detailing — serwer + API rezerwacji
    Czysty Node.js, bez zewnętrznych zależności.
    Uruchomienie:  node server.js      (lub: npm start)
    ========================================================= */
@@ -29,9 +29,9 @@ const F = {
 --------------------------------------------------------- */
 const DEFAULT_SETTINGS = {
   company: {
-    name: 'DIAMENT Mobile Detailing',
-    phone: '601 666 113',
-    email: 'diamentmobiledetailing@gmail.com',
+    name: 'GoWebly Detailing',
+    phone: '000 000 000',
+    email: 'kontakt@gowebly.pl',
   },
   slotStep: 30,        // co ile minut może zaczynać się wizyta
   bufferMin: 30,       // przerwa między wizytami (dojazd, rozpakowanie)
@@ -961,7 +961,7 @@ if (require.main === module) {
   setInterval(() => { przebiegPrzypomnien().catch(() => {}); }, 15 * 60e3);
 
   server.listen(PORT, () => {
-    console.log('\n  ◆ DIAMENT Mobile Detailing');
+    console.log('\n  ◆ GoWebly Detailing');
     console.log(`    Strona:  http://localhost:${PORT}/`);
     console.log(`    Panel:   http://localhost:${PORT}/admin/`);
     console.log(`    Dane:    ${store.uzywaBazy ? 'PostgreSQL (DATABASE_URL)' : 'pliki w data/'}`);

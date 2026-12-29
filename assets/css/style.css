@@ -1,5 +1,5 @@
 /* =========================================================
-   DIAMENT, strona pokazowa
+   GoWebly Detailing, strona pokazowa
    Biel, czerń i jeden lodowy błękit. Krótki tekst, dużo miejsca, ruch w każdej sekcji.
    ========================================================= */
 @font-face{font-family:Geist;src:url(../fonts/geist-latin.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F,U+2190-21FF}
@@ -70,6 +70,7 @@ h2{font-size:clamp(36px,4.7vw,84px);text-wrap:balance}
 .nav .btn{justify-self:end;height:44px;padding:0 24px;font-size:15px}
 .logo{display:inline-flex;align-items:center;gap:12px;min-height:44px;width:max-content}
 .logo b{font:700 14px/1 Unbounded,sans-serif;letter-spacing:.06em}
+.logo b small{display:block;margin-top:4px;font:400 .72em/1 Unbounded,sans-serif;letter-spacing:.06em;opacity:.8}
 
 .ham{display:none;position:relative;width:44px;height:44px;margin-right:-10px}
 .ham::before,.ham::after{content:"";position:absolute;left:10px;top:21px;width:24px;height:2px;border-radius:2px;background:var(--b);transition:transform .3s var(--e)}

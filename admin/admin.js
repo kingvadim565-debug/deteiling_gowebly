@@ -1,5 +1,5 @@
 /* =========================================================
-   DIAMENT — panel administracyjny
+   GoWebly Detailing — panel administracyjny
    ========================================================= */
 (() => {
   'use strict';

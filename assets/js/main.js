@@ -1,5 +1,5 @@
 /* =========================================================
-   DIAMENT, strona pokazowa: przewijana scena, galeria, rezerwacja
+   GoWebly Detailing, strona pokazowa: przewijana scena, galeria, rezerwacja
    ========================================================= */
 (() => {
   'use strict';
@@ -379,7 +379,7 @@
   function sms(r) {
     const d = $('#sms'), a = document.createElement('small'), b = document.createElement('p');
     a.textContent = 'Przykład SMS-a do klienta';
-    b.textContent = `DIAMENT: do zobaczenia ${poPolsku(r.date, { weekday: 'long', day: 'numeric', month: 'long' })} o ${godz(r.time)}.`;
+    b.textContent = `GoWebly Detailing: do zobaczenia ${poPolsku(r.date, { weekday: 'long', day: 'numeric', month: 'long' })} o ${godz(r.time)}.`;
     d.replaceChildren(a, b);
     setTimeout(() => d.classList.add('v'), 900);
     setTimeout(() => d.classList.remove('v'), 9000);
@@ -615,7 +615,7 @@
         wczytajDni();
         el.zleTermin.textContent = 'Ten termin ktoś właśnie zajął. Wybierz inny.';
       } else {
-        el.zleDane.textContent = `${b.message} Spróbuj jeszcze raz albo zadzwoń: 601\u00a0666\u00a0113.`;
+        el.zleDane.textContent = `${b.message} Spróbuj jeszcze raz albo zadzwoń: 000\u00a0000\u00a0000.`;
       }
     } finally {
       wysylanie(false);

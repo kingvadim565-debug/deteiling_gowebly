@@ -1,8 +1,8 @@
 {
-  "name": "diament-mobile-detailing",
+  "name": "gowebly-detailing",
   "version": "1.0.0",
   "private": true,
-  "description": "Strona wizytówkowa + system rezerwacji i panel administracyjny dla DIAMENT Mobile Detailing (Mogilno).",
+  "description": "Strona wizytówkowa + system rezerwacji i panel administracyjny dla GoWebly Detailing (strona pokazowa).",
   "main": "server.js",
   "scripts": {
     "dev": "node --watch server.js",

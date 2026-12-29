@@ -1,4 +1,4 @@
-# DIAMENT | Mobile Detailing — strona + rezerwacje + panel
+# GoWebly Detailing — strona + rezerwacje + panel
 
 Kompletny mini-serwis dla firmy: strona wizytówkowa, rezerwacja terminów online
 i panel administracyjny do zarządzania wizytami. Wszystko po polsku, projektowane
@@ -149,14 +149,14 @@ Bez WebGL, w przeglądarce bez obsługi AVIF albo przy włączonym „ogranicz r
 [„Mercedes-Benz G500 (2018)"](https://sketchfab.com/models/40570e04d85642c886b0ff64ca9b44dd),
 autor [arttujulin](https://sketchfab.com/arttujulin), licencja
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.pl), zmienione. Nadwozie i opony są wymodelowane
-od nowa, w miejscu znaku producenta jest diament. Podpis jest w stopce strony i musi tam zostać,
+od nowa, w miejscu znaku producenta jest znak GoWebly. Podpis jest w stopce strony i musi tam zostać,
 dopóki strona używa tych klatek.
 
 ### Teksty i dane kontaktowe
 
 Telefon, e-mail, Instagram i Facebook są wpisane w [index.html](index.html).
-Jeśli coś się zmieni, wyszukaj w pliku `601 666 113` i podmień wszystkie miejsca
-(telefon występuje też jako `tel:+48601666113`), a potem to samo w [main.js](assets/js/main.js).
+Jeśli coś się zmieni, wyszukaj w pliku `000 000 000` i podmień wszystkie miejsca
+(telefon występuje też jako `tel:+48000000000`), a potem to samo w [main.js](assets/js/main.js).
 
 ---
 
